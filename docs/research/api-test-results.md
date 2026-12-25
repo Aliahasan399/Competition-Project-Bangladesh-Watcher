@@ -95,20 +95,20 @@ Requested with `domains=cams_global`, `timezone=Asia/Dhaka`, `forecast_days=5`.
 ### 3.5 BMD CAP feed — official, but proxy required
 
 - RSS channel title: “Latest alerts from Bangladesh Meteorological Department”; copyright: `public domain`; last build date: 10 Dec 2026 08:00 UTC; 5 items.
-- Each CAP XML parsed cleanly: `identifier`, `sender`, `sent`, `status=Actual`, `msgType=Alert`, `scope=Public`, `event`, `severity`, `urgency`, `certainty`, `effective`, `onset`, `expires`, `headline`, `description`, `instruction`, `web`, `area[]`.
-- Items at probe time:
+- Each CAP XML parsed cleanly: `identifier`, `sender`, `sent`, `status=Actual`, `scope=Public`, two `<info>` blocks (`en-us`, `bn-bd`), `effective`, optional `onset`, `expires`, `headline`, `description`, `instruction`, `web`, `area[]`. Message types: 4 `Alert` + 1 `Update`; the Update carries 2 `references`.
+- Items at probe time (counts corrected in Audit 02 ? earlier counts double-counted both language info blocks; the 11:26 regex counted polygons across the whole XML while each language block repeats the same geometry):
 
-| Event | Severity | Effective | Expires | Polygons | Areas | Status at probe |
-|---|---|---|---|---:|---:|---|
-| Rain (heavy rainfall warning) | Moderate | 2026-12-10 08:00 UTC | 2026-12-14 12:00 UTC | 142 | 16 | Expired |
-| Rain (cyclone Akvan) | Severe | 2026-11-19 04:00 UTC | 2026-11-21 04:00 UTC | 626 | 10 | Expired |
-| Wind (depression in Bay) | Minor | 2026-10-25 00:00 UTC | 2026-10-26 00:00 UTC | 2 | 2 | Expired |
-| Rain | Severe | 2026-09-29 12:00 UTC | 2026-10-01 12:00 UTC | 28 | 10 | Expired |
-| Wind | Severe | 2026-09-23 00:00 UTC | 2026-09-23 12:00 UTC | 212 | 10 | Expired |
+| Event (en / bn) | Severity | Effective | Expires | Polygons per info block | Areas | Msg type | Status at probe |
+|---|---|---|---:|---:|---|---|---|
+| Rain / ?????? (heavy rainfall warning) | Moderate | 2026-12-10 08:00 UTC | 2026-12-14 12:00 UTC | 71 | 8 | Alert | Expired |
+| Rain / ?????? (cyclone Akvan) | Severe | 2026-11-19 04:00 UTC | 2026-11-21 04:00 UTC | 313 | 5 | Alert | Expired |
+| Wind / ????? (depression in Bay) | Minor | 2026-10-25 00:00 UTC | 2026-10-26 00:00 UTC | 1 | 1 | Alert | Expired |
+| Rain / ?????? | Severe | 2026-09-29 12:00 UTC | 2026-10-01 12:00 UTC | 14 | 5 | Alert | Expired |
+| Wind / ????? (Special Bulletin No. 05) | Severe | 2026-09-23 00:00 UTC | 2026-09-23 12:00 UTC | 106 | 5 | **Update** (2 refs) | Expired |
 
-`onset` was present only on the first item, so the parser must treat it as optional. `expires`, `effective`, `sent` and `web` were present on all five.
+`onset` was present only on the first item, so the parser must treat it as optional. `expires`, `effective`, `sent` and `web` were present on all five. Both language blocks carried event, headline, description, instruction and identical timing/severity/area counts on all five.
 
-- **Active official CAP alerts at probe time: 0.** The correct UI state is “No active alerts in the BMD CAP feed” plus a clearly separated recent-bulletins list.
+- **Active official CAP alerts at probe time: 0.** Correct UI copy is ?BMD CAP ????? ??????? ??? ??????? ????? ??????? ??????? ?????? ??????? plus the scope caveat and a clearly separated recent-bulletins list; never ?no warnings anywhere in Bangladesh?. Full rules: [data-source-audit.md](data-source-audit.md) section 2.5.
 - No CORS header on RSS or CAP XML. No rate-limit headers. No docs page found beyond the public portal.
 - RSS descriptions are plain text; CAP XML descriptions can contain newlines and escaped entities. The parser must decode standard XML entities and preserve paragraph breaks where safe. XML is untrusted input: no HTML rendering; text only.
 
@@ -147,11 +147,11 @@ Requested with `domains=cams_global`, `timezone=Asia/Dhaka`, `forecast_days=5`.
 | `bgd_admin1` | 8 | Divisions, P-codes like `BGD.003`, source IDs like `BD30` |
 | `bgd_admin2` | 64 | Districts, parent `adm1_pcode`, source IDs like `BD1004` |
 | `bgd_admin3` | 507 | 495 upazilas + 12 city corporations per dataset notes; parent `adm2_pcode` |
-| `bgd_admincapitals` | 507 | Level 0: 1, level 1: 7, level 2: 56, level 3: 443 — some centroids are missing and must be computed from geometry |
+| `bgd_admincapitals` | 507 | Level 0: 1, level 1: 7, level 2: 56, level 3: 443 rows = 438 unique admin-3 source keys + 5 duplicate pairs |
 | `bgd_adminpoints` | 580 | Additional point layer |
 
-- Code crosswalk note: BMD USF uses `ADM2_PCODE` values such as `1004`; COD-AB `adm2_srcid` is `BD1004`. Strip the `BD` prefix to match later if BMD USF is approved. COD-AB's own `adm2_pcode` (`BGD.001.001`) is the stable internal key.
-- The geoBoundaries simplified ADM2 file is 1.69 MB and has 64 features, but only English shape names and no parent P-codes. Use it only if a small map boundary source is needed.
+- Code crosswalk notes: (1) BMD USF uses `ADM2_PCODE` values such as `1004`; COD-AB `adm2_srcid` is `BD1004` — strip `BD` to match later if BMD USF is approved. (2) Within COD-AB, capitals rows/features label **source-ID** codes as `adm*_pcode` (e.g. `BD10040009`), while canonical boundary files use `BGD.001.001.001` — crosswalk capitals only through `adm*_srcid`. Full audit: [geography-audit-latest.json](evidence/geography-audit-latest.json).
+- The geoBoundaries simplified ADM2 file is 1.69 MB and has 64 features, but only English shape names, no parent P-codes and ADM3 544 vs 507; it is **reference only, not bundled**.
 
 ### 3.10 Other checked pages
 
@@ -179,3 +179,44 @@ Requested with `domains=cams_global`, `timezone=Asia/Dhaka`, `forecast_days=5`.
 - CAP polygon validity and geometry simplification strategy under an active alert.
 - Whether BMD/RIMES permits reuse of the USF instant-alert endpoint.
 - Whether FFWC/BWDB offers a documented partner API on request.
+
+## 6. Audit 02 live addendum ? 25 December 2026 (13:10?13:40 Asia/Dhaka)
+
+Previous sections remain as the record of the morning run. This addendum records new live tests and corrections made during Pre-Build Audit 02.
+
+### 6.1 Main source probe (13:17:20 +06:00)
+
+- 27 probes: 25 passed, 2 failed (FFWC protected 403, DoE Node TLS), **0 core failures**.
+- BMD CAP: 5 items (4 `Alert`, 1 `Update` with 2 `references`); every item has two `<info>` blocks (`en-us`, `bn-bd`); all 5 expired; 0 active. Correct per-info polygon/area counts: 71/8, 313/5, 1/1, 14/5, 106/5. Earlier 142/626/? counts were double-counted across the two language blocks and are corrected in section 3.5.
+- Evidence file `api-probe-latest.json` now also records `msgTypeCounts`, `referenceCount`, `languageSets`, `anyBanglaInfo`, `infoBlocks[]` (language, event, severity, timing, area/polygon counts) and per-alert Bangla field flags.
+
+### 6.2 Open-Meteo Global Flood API (GloFAS v4) ? 13:10:22 +06:00
+
+Full details and comparison tables are in [data-source-audit.md](data-source-audit.md) section 3.8; raw evidence is [flood-api-probe-latest.json](evidence/flood-api-probe-latest.json). Headline results:
+
+- 8 COD-AB administrative points ? (capital + four 0.1? offsets) tested. At **6 of 8** points the nearest GloFAS cell returned < 1% of the best nearby cell's 10-day mean discharge (Goalanda 0.01 vs 14,578.17 m?/s; Dewanganj 1.64 vs 3,736.59; Ishwardi 0.04 vs 4,838.62; Muladi 0 vs 1.53; Chhatak 0.78 vs 122.84; Sirajdikhan 0.25 vs 74.50). Only Bhairab (1,091.27 max) and Ajmiriganj (619.93 max) had the capital cell as the highest among tested offsets. Minimum observed spread ratio was 98.7?.
+- `cell_selection=land` and `cell_selection=sea` at Goalanda capital matched the default nearest cell (0.07 m?/s on the 5-day test), so the parameter did not fix selection.
+- Forecast: 30 days and default 92 days returned no nulls; 210-day request returned 18 trailing nulls (last non-null 2027-07-04); 220-day request was accepted with 28 trailing nulls. Ensemble stats and 50 members were returned. `timezone=Asia/Dhaka` shifts selected daily values versus `GMT`.
+- History: 1984 and 1990 requests returned all nulls at three tested main-channel cells; 2000 and 2022+ returned non-null; before 1984 returns 400 with allowed range from 1984-01-01. Response has no source/issue timestamp or model version field.
+- FFWC legacy comparison (same day): Goalondo 2.45 mMSL (danger 8.20), Bhairab Bazar 0.57 (5.80), Hardinge-RB 6.49 (13.80), Bahadurabad 12.56 (19.05), recorded 20 Dec 2026 09:00 on the HTTP-only beta portal. Water level vs modeled discharge are not equivalent; no rating curve is available.
+- **Verdict:** unreliable at administrative representative points and not a water-level/warning product ? **not integrated**.
+
+### 6.3 FFWC / BWDB authorised access
+
+- Live: `https://api.ffwc.gov.bd/`, `/?format=api`, `/register`, `/accounts/register` ? 200 `{}` or 403; `/docs/`, `/redoc/`, `/swagger/`, `/openapi.json` ? 403; `/data_load/messages/`, `/data_load/scroller-messages/` ? 403. No private header used.
+- Indexed copy retrieved via Keenable (`max_age_hours=-1`) of the official API landing page describes real-time water levels, warnings, 24/48-hour forecasts, historical data and geospatial information; support email `api.support@bwdb.gov.bd`; ?Developer Documentation: (Link will be provided upon registration)?. No registration steps, auth method, rate limits or licence appear.
+- Legacy live contact page and public PDFs give general contacts: `ffwcbwdb@gmail.com`, `ffwc@bwdb.gov.bd`, `ffwc05@yahoo.com`, phone +88-02-2222-30070 / 30071.
+- Draft access-request email prepared: [ffwc-access-request-email.md](ffwc-access-request-email.md). **Not sent.**
+
+### 6.4 Geography audit (13:39:47 +06:00)
+
+- COD-AB GeoJSON zip 25,108,816 bytes; XLSX 137,424 bytes. Canonical geometry counts 8/64/507; all canonical P-codes unique, all parents resolve, all coordinates within bounds, 12 city corporations.
+- Capitals: 507 rows = 1 + 7 + 56 + 443 admin-3 rows, but admin-3 rows cover only **438 unique units** (5 duplicate source keys: Fatikchhari, Gazipur Sadar, Kalihati, Dighalia, Bera). Missing unique capital points: 1 division (Dhaka), 8 districts (Barishal, Chattogram, Dhaka, Khulna, Mymensingh, Rajshahi, Rangpur, Sylhet), 69 admin-3 units.
+- Crosswalk: all 7 + 56 + 443 capital rows matched canonical units through `adm*_srcid`; all 443 level-3 capital points fall inside their polygons. Capitals files misuse `adm*_pcode` for source-ID codes; never join on that field directly.
+- Naive centroid failures: bbox centre outside geometry for 2/64 districts and 16/507 admin-3; vertex mean outside for 1/64 and 12/507. Representative points must use a verified point-on-surface for units without a unique capital.
+- Evidence: [geography-audit-latest.json](evidence/geography-audit-latest.json); script `scripts/audit-geography.py`. Decision: COD-AB is the sole authoritative dataset; geoBoundaries is reference only.
+
+### 6.5 Security and compatibility checks
+
+See [FINAL-AGENT-REPORT.md](../FINAL-AGENT-REPORT.md) addendum and the upcoming Audit 02 report for full results; scripts and dependency review live in [dependency-compatibility.md](../architecture/dependency-compatibility.md). Gitleaks found and triaged one historical temporary HDX presigned URL; the current probe strips URL query strings and current tree + history scans are clean after expiry/ignore.
+

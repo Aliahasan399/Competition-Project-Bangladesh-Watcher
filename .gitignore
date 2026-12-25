@@ -32,6 +32,8 @@ test-results/
 coverage/
 playwright/.cache/
 *.log
+__pycache__/
+*.pyc
 
 # OS files
 .DS_Store

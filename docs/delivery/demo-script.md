@@ -3,7 +3,7 @@
 **Target length:** 58–60 seconds (hard cap 60 s)  
 **Aspect:** 16:9, 1920×1080, 30 or 60 fps  
 **Language:** Bangla voice-over with English subtitles/captions (or English VO if a Bangla voice is unavailable; see section 5)  
-**Footage rule:** every product frame must be a real capture of the running app. Do not animate fake UI, fake warnings or fake readings. If no official CAP alert is active on recording day, show the real “no active alerts + recent bulletins” state. If a source fails on recording day, show its honest error state and re-record only if the failure is temporary.
+**Footage rule:** every product frame must be a real capture of the running app. Do not animate fake UI, fake warnings or fake readings. If no official CAP alert is active on recording day, show the real scoped state “BMD CAP ফিডের সর্বশেষ ৫টি আইটেমের মধ্যে সক্রিয় সতর্কতা পাওয়া যায়নি” with the nationwide-scope caveat and recent expired bulletins. Never call it a nationwide all-clear. If a source fails on recording day, show its honest error state and re-record only if the failure is temporary.
 
 ## 1. Timing and narration
 
@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 0–7 s | Clean title card over a slow zoom of the real Overview map. Wordmark “বাংলাদেশ ওয়াচার” + tagline “এক প্ল্যাটফর্ম। সব জরুরি হালনাগাদ।” | প্রতিদিনের সিদ্ধান্তের আগে আমরা জানতে চাই—আজ আবহাওয়া কেমন, বাতাস কতটা নিরাপদ, নদীর খবর কী। বাংলাদেশ ওয়াচার সেই জরুরি তথ্য এক জায়গায় আনে। | Before everyday decisions, we ask: how is the weather, is the air safe, what is happening on the rivers? Bangladesh Watcher brings that critical information into one place. |
 | 7–17 s | `/` Overview, Dhaka or Rangpur selected. Cursor points to the location switcher, then slowly moves down the SituationStrip, WeatherHero and AirQualityCard. | শুরু করছি ঢাকা জেলা দিয়ে। উপরে আজকের সারসংক্ষেপ, সাথে আবহাওয়া, বাতাসের মান আর সরকারি সতর্কতা—প্রতিটি তথ্যের পাশে সূত্র, ধরন আর সময়। | We start with Dhaka district. At the top is today's summary, then weather, air quality and official alerts — each with its source, data type and timestamp. |
-| 17–29 s | `/map`: fit Bangladesh view, click a second district (e.g., Rangpur or Sylhet); toggle earthquake layer off/on; hover/click the recent Netrakona-area marker; open layer legend briefly. | মানচিত্রে জেলা বেছে নিলেই পুরো ড্যাশবোর্ড বদলে যায়। এখানে জেলা সীমানা, সাম্প্রতিক ভূমিকম্পের অবস্থান আর সক্রিয় BMD সতর্কতার এলাকা—সব এক মানচিত্রে, স্পষ্ট চিহ্নসহ। | Select a district on the map and the whole dashboard follows. Here are district boundaries, recent earthquakes and active BMD warning areas — one map with a clear legend. |
+| 17–29 s | `/map`: fit Bangladesh view, click a second district (e.g., Rangpur or Sylhet); toggle earthquake layer off/on; hover/click the recent Netrakona-area marker if present; open layer legend briefly. | মানচিত্রে জেলা বেছে নিলেই পুরো ড্যাশবোর্ড বদলে যায়। এখানে জেলা সীমানা, সাম্প্রতিক ভূমিকম্পের অবস্থান আর সক্রিয় BMD সতর্কতা থাকলে তার এলাকা—সব এক মানচিত্রে, স্পষ্ট চিহ্নসহ। | Select a district on the map and the whole dashboard follows. Here are district boundaries, recent earthquakes and — when confirmed active warnings exist — active BMD warning areas, all with a clear legend. |
 | 29–40 s | `/weather`: scroll slowly from current readings to the 48-hour chart, toggle “তালিকায় দেখুন” briefly, then `/flood`: show honest FFWC panel and official link buttons. | আবহাওয়া পেজে ৪৮ ঘণ্টার পূর্বাভাস ও পাঁচ দিনের পূর্বাভাস—চার্টে বা তালিকায়। বন্যা পেজে FFWC-এর সরকারি সূত্র থাকে; নদীর সরাসরি তথ্য এখন উন্মুক্ত না থাকায় আমরা ভুয়া সংখ্যা দেখাই না। | The weather page shows a 48-hour forecast and five-day outlook, as chart or table. The flood page links to official FFWC sources. Because live river data is not openly available, we never invent numbers. |
 | 40–49 s | `/air-quality`: show AQI hero, “মডেলভিত্তিক” badge, model note, quickly scroll to pollutants and 72-hour chart. Cut to `/earthquakes`: regional tab with filters and nearest event card. | বাতাসের মান আসে CAMS মডেল থেকে, তাই স্পষ্ট লেখা থাকে এটি স্থানীয় সেন্সর নয়। ভূমিকম্প পেজে ফিল্টার করা যায় অঞ্চল ও মাত্রা অনুযায়ী, সঙ্গে দূরত্ব ও মূল USGS সূত্র। | Air quality comes from the CAMS model, so it is clearly labelled as modeled, not a local sensor. The earthquake page filters by region and magnitude, with distance and the original USGS source. |
 | 49–56 s | `/alerts`: show filter chips, click “সরকারি” then “সব”; expand one bulletin briefly. Cut to `/sources`: show live status table and a licence/attribution row. | সব সতর্কতা এক টাইমলাইনে—সরকারি সতর্কতা, জানানো ভূমিকম্প আর মডেলভিত্তিক সংকেত আলাদা করে চিহ্নিত। সূত্র পেজে প্রতিটি সোর্সের অবস্থা, লাইসেন্স ও সীমাবদ্ধতা খোলাখুলি দেখা যায়। | Every update in one timeline — official alerts, reported earthquakes and model signals are clearly distinguished. The sources page openly shows each provider's status, licence and limitations. |
@@ -24,11 +24,11 @@
 | Situation | What to show | Do not |
 |---|---|---|
 | BMD CAP has active alerts | Official Alerts card shows count + most severe; Alert Center shows active item; map shows active polygons | Exaggerate severity or call a model signal “official” |
-| BMD CAP has zero active alerts (state on 25 Dec 2026) | Calm “কোনো সক্রিয় সতর্কতা নেই” card, then Alert Center with recent expired bulletins clearly marked “মেয়াদোত্তীর্ণ” | Invent an active warning for the demo |
+| BMD CAP has zero active item among its latest five (state on 25 Dec 2026) | Calm scoped state “BMD CAP ফিডের সর্বশেষ ৫টি আইটেমের মধ্যে সক্রিয় সতর্কতা পাওয়া যায়নি” + “পুরো দেশে সতর্কতা নেই এমন নিশ্চয়তা নয় — BMD CAP-এর পূর্ণ তালিকা দেখুন।” Then Alert Center with recent expired bulletins clearly marked “মেয়াদোত্তীর্ণ” | Invent an active warning, show a green all-clear, or say there are no warnings anywhere in Bangladesh |
 | USGS regional feed has an event (M4.8 Netrakona in 25 Dec probe) | Map marker, Earthquake card, `/earthquakes` nearest card | Claim USGS is an official Bangladesh warning |
 | No regional quake in 30 days | Map still shows districts; `/earthquakes` shows empty-region message + global tab | Zoom to an unrelated global quake as if it were local |
 | Weather or air API fails | Show honest unavailable card + official link; re-record later if the outage is short | Show a cached snapshot as live |
-| FFWC page looks sparse | That is the honest design. Show the official links and the reason in one sentence | Skip the flood page entirely or fake river levels |
+| FFWC page looks sparse | That is the honest design. Show the official links and the reason in one sentence; no GloFAS/discharge chart is shown because it failed reliability checks | Skip the flood page, fake river levels, or present modeled GloFAS discharge as a river reading |
 
 ## 3. Recording setup
 
@@ -70,6 +70,6 @@ If no Bangla voice is available, use the English subtitle column as the VO scrip
 
 - Duration ≤ 60.0 s (ffprobe).
 - Voice clearly audible over music; no clipping; subtitles match the spoken words.
-- Every claim in VO matches a real visible feature; no “live flood data”, no “official authority”, no “AI-powered” claims.
+- Every claim in VO matches a real visible feature; no “live flood data”, no “FFWC integration”, no “official authority”, no “AI-powered” claims. River/flood status is described only as official FFWC links.
 - URLs shown on the end card are real and verified at recording time; if the public URL is not live yet, record locally and add the URL card only after deployment is verified, or re-render the end card.
 - Watch the final file start to finish once on a phone-sized window; fix any illegible text or rushed cut.

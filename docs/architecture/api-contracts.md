@@ -30,7 +30,7 @@ export interface AdminLocation {
   districtId: string | null;        // null when level = 1
   parentId: string | null;
   centroid: LatLng;                 // WGS84, validated inside Bangladesh bounds
-  centroidSource: 'cod-ab-capitals' | 'polygon-centroid';
+  centroidSource: 'cod-ab-capitals' | 'point-on-surface'; // never bbox centre/vertex mean; see geography audit
   areaSqKm: number | null;
   aliases: string[];
 }
@@ -372,6 +372,8 @@ export interface EarthquakeView extends EarthquakeEvent {
 
 ## 5. BMD CAP contract (proxy + client)
 
+**Normative source rules:** [data-source-audit.md](../research/data-source-audit.md) section 2.5. This section defines the code-level contract. Audit 02 corrected two earlier assumptions: BMD CAP items are **bilingual** (`en-us` + `bn-bd` `<info>` blocks), and polygons/areas repeat in both blocks, so only one info block's areas may be used.
+
 ### 5.1 Proxy endpoint
 
 `GET /api/bmd-cap` — no parameters, no request body, no cookies required.
@@ -381,15 +383,16 @@ export interface EarthquakeView extends EarthquakeEvent {
 ```ts
 export interface BmdCapResponse {
   fetchedAt: string;                // ISO UTC, when proxy received RSS
-  sourceUpdatedAt: string | null;   // RSS lastBuildDate as ISO UTC
+  sourceUpdatedAt: string | null;   // RSS lastBuildDate as ISO UTC; null if missing/invalid (warning added)
   feedTitle: string | null;
   copyright: string | null;
-  alerts: CapAlert[];
-  warnings: string[];               // user-safe: partial CAP details, cap reached, etc.
+  feedItemCount: number;            // RSS items seen (0..5); 0 is an anomaly, not proof of no alerts
+  alerts: CapAlert[];               // max 5, feed order preserved
+  warnings: string[];               // user-safe: partial detail, truncation, malformed fields
 }
 
 export interface CapPolygon {
-  // GeoJSON ring order [longitude, latitude]; each ring is a closed polygon ring.
+  // GeoJSON ring order [longitude, latitude]; closed ring.
   // CAP XML gives "lat,lon" pairs, so the proxy swaps to [lon, lat] and closes the ring if needed.
   coordinates: Array<[number, number]>;
 }
@@ -402,31 +405,59 @@ export interface CapArea {
 export type CapSeverity = 'minor' | 'moderate' | 'severe' | 'extreme' | 'unknown';
 export type CapUrgency = 'immediate' | 'expected' | 'future' | 'past' | 'unknown';
 export type CapCertainty = 'observed' | 'likely' | 'possible' | 'unlikely' | 'unknown';
+export type CapMessageType = 'alert' | 'update' | 'cancel' | 'ack' | 'error' | 'unknown';
+export type CapStatus = 'actual' | 'exercise' | 'system' | 'test' | 'draft' | 'unknown';
+export type CapScope = 'public' | 'restricted' | 'private' | 'unknown';
 
-export interface CapAlert {
-  id: string;                       // CAP identifier; fallback to RSS guid if identifier missing
-  source: 'bmd-cap';
-  title: string;                    // RSS title, fallback CAP headline
-  event: string;                    // e.g. "Rain", "Wind"
-  category: string | null;          // CAP category e.g. "Met"
-  severity: CapSeverity;
-  urgency: CapUrgency;
-  certainty: CapCertainty;
-  status: string | null;            // "Actual"
-  messageType: string | null;       // "Alert"
-  scope: string | null;             // "Public"
-  sentAt: string | null;            // ISO UTC
-  effectiveAt: string | null;
-  onsetAt: string | null;
-  expiresAt: string | null;
+export interface CapInfoText {
+  language: string;                 // e.g. "en-us", "bn-bd"; "und" when absent
+  event: string;                    // required non-empty for a complete info block
+  category: string | null;
   headline: string | null;
   description: string | null;       // decoded plain text, newlines preserved, capped 4000 chars
   instruction: string | null;       // capped 2000 chars
-  webUrl: string;                   // https://cap.bmd.gov.bd/... (allow-listed)
+  severity: CapSeverity;
+  urgency: CapUrgency;
+  certainty: CapCertainty;
+  effectiveAt: string | null;       // ISO UTC or null
+  onsetAt: string | null;
+  expiresAt: string | null;
+  areas: CapArea[];                 // from this info block only; never merged with another language
+}
+
+export interface CapReference {
+  sender: string;
+  identifier: string;               // referenced CAP identifier (for Update/Cancel chains)
+  sentAt: string | null;
+}
+
+export interface CapAlert {
+  id: string;                       // CAP identifier; fallback to RSS guid when identifier missing
+  source: 'bmd-cap';
+  feedTitle: string | null;         // RSS <title>, kept as fallback/display context
+  rssPublishedAt: string | null;    // RSS pubDate as ISO UTC (metadata only, not used as effective/expiry)
+  status: CapStatus;                // normalized lowercase
+  messageType: CapMessageType;      // normalized lowercase
+  scope: CapScope;                  // normalized lowercase
+  references: CapReference[];       // parsed from CAP <references>
+  sentAt: string | null;            // ISO UTC
+  infos: CapInfoText[];             // all language blocks in feed order
+  primaryInfoLanguage: string | null; // chosen by rule in 5.2
+  webUrl: string;                   // https://cap.bmd.gov.bd/... (allow-listed) or landing page fallback
   capUrl: string;                   // original CAP XML URL (allow-listed)
-  areas: CapArea[];
   detailStatus: 'complete' | 'partial';
 }
+```
+
+**Client helper (pure, shared by UI/timeline):**
+
+```ts
+export function getPrimaryInfo(alert: CapAlert): CapInfoText | null {
+  if (!alert.primaryInfoLanguage) return alert.infos[0] ?? null;
+  return alert.infos.find((info) => info.language === alert.primaryInfoLanguage) ?? alert.infos[0] ?? null;
+}
+// Title = primaryInfo.headline ?? alert.feedTitle ?? primaryInfo.event
+// Event = primaryInfo.event
 ```
 
 **Error response:**
@@ -443,41 +474,99 @@ export interface CapAlert {
 
 - HTTP 502 for RSS/upstream failure; 405 for non-GET; 500 for unexpected internal errors. No stack traces or upstream bodies in responses.
 - Headers: `Cache-Control: public, s-maxage=300, stale-while-revalidate=600` on success; `no-store` on errors; `X-Content-Type-Options: nosniff`.
+- 200 with `feedItemCount: 0` is returned as a parseable response with a warning (`empty_cap_feed`); the client treats it as `empty_feed`, never as “0 active”.
 
 ### 5.2 Proxy implementation rules
 
-1. Fetch RSS with 6 s timeout, 200 KB max body, `Accept: application/rss+xml, application/xml, text/xml`.
-2. Validate channel fields; extract at most the first 5 `<item>` entries in feed order.
-3. For each item derive `capUrl` (must be `https://cap.bmd.gov.bd/api/cap/...xml`; RSS `<link>` is the CAP XML URL) and fetch in parallel with 6 s per-request timeout and 600 KB max body. Total function budget target 10 s.
-4. Parse CAP XML with `fast-xml-parser` (`ignoreAttributes: true`, `parseTagValue: false`, `trimValues: true`). Normalise single-object vs array nodes.
-5. Validate with Zod:
-   - Required for `complete`: RSS title or CAP headline, valid `sentAt`, valid `expiresAt` or explicit null, non-empty event, valid `webUrl` host (`cap.bmd.gov.bd`).
-   - `severity`, `urgency`, `certainty` lower-cased and mapped; unknown values → `unknown` (never invented).
-   - Timestamps: `Date.parse` must be finite; convert to ISO UTC.
-   - Polygons: split CAP `"lat,lon lat,lon ..."` pairs; each pair finite; lat 10…30, lon 85…97 (generous Bangladesh region bounds); drop polygons with fewer than 4 points or invalid pairs; close ring if first ≠ last; swap to `[lon, lat]`; cap polygons per alert at 700 and total coordinates per response at 60,000 to bound payload size (warnings note if truncated). These bounds are implementation limits; geometry outside them is discarded rather than guessed.
-6. If RSS succeeds but one CAP detail fails validation/fetch: keep an alert using RSS title/pubDate/description, `detailStatus: 'partial'`, no polygons, neutral unknown fields; add a warning. If `fetchedAt`/item link absent, skip item.
-7. URL allow-list: `webUrl` only `https://cap.bmd.gov.bd/...`; `capUrl` only `https://cap.bmd.gov.bd/api/cap/...`. Otherwise drop URL (link to BMD CAP landing page as fallback).
-8. Strip control characters (except `\n` in description/instruction); cap all strings; never render as HTML.
+1. Fetch RSS with 6 s timeout, 200 KB max body, `Accept: application/rss+xml, application/xml, text/xml`. Limit to first 5 `<item>` entries in feed order.
+2. Validate RSS channel: missing/unparseable `lastBuildDate` → `sourceUpdatedAt: null` + warning; missing/unparseable `copyright` → null. Empty item list → 200 with `feedItemCount: 0`, `alerts: []`, warning.
+3. For each RSS item derive `capUrl` (must be `https://cap.bmd.gov.bd/api/cap/...xml`; RSS `<link>` is the CAP XML URL) and fetch in parallel with 6 s per-request timeout and 600 KB max body. Total function budget target 10 s.
+4. Parse CAP XML with `fast-xml-parser` (`ignoreAttributes: true`, `parseTagValue: false`, `trimValues: true`), stripping namespace prefixes so `<cap:info>` and `<info>` behave alike. Always normalise arrays: `info`, `area`, `polygon`, `references`, repeated tags.
+5. **Bilingual info blocks:** iterate every `<info>` block into `CapInfoText` (language, event, category, headline, description, instruction, severity, urgency, certainty, effective/onset/expires, areas from that block only). Do not flatten fields from different blocks.
+6. **Primary info selection:** first block whose language starts with `bn` and has non-empty `event` plus (`headline` or `description`); else first `en` block meeting that condition; else first block with non-empty `event` + warning; else `primaryInfoLanguage: null` + warning. `detailStatus = 'complete'` when identifier, sentAt, status, messageType, scope, at least one info block and a primary info with non-empty event exist; otherwise `'partial'` (still returned with warnings; timing/status rules in 5.3 decide safety).
+7. Normalise enums: `messageType`, `status`, `scope`, `severity`, `urgency`, `certainty` lower-cased; unknown values → `unknown` (never invented). Parse `references` triples `sender,identifier,sent`; invalid triples skipped with warning. Keep top-level `sentAt`.
+8. Timestamps: any `Date.parse` result must be finite; convert to ISO UTC; invalid → null + warning. **Never copy RSS `pubDate` into effective/expiry/onset.**
+9. Polygons (from the primary info's areas; if primary has zero polygons and another info has areas, use that one info's areas as fallback — never concatenate): split CAP `"lat,lon lat,lon ..."`; each pair finite; lat 10…30, lon 85…97; drop polygons with fewer than 4 points or invalid pairs; close ring if first ≠ last; swap to `[lon, lat]`; cap 700 polygons per alert and 60,000 total coordinates per response (warnings note truncation). Drop empty areas; cap area count while keeping description and a warning.
+10. Partial detail: if one CAP detail fetch/parse fails, keep an alert using RSS title/pubDate/description with `detailStatus: 'partial'`, `infos: []`, empty references/areas, neutral unknown enums, `webUrl` = BMD CAP landing page, `capUrl` = RSS link only if allow-listed; add warning. These partial items can never become active because required CAP fields are missing.
+11. URL allow-list: `webUrl` only `https://cap.bmd.gov.bd/...`; `capUrl` only `https://cap.bmd.gov.bd/api/cap/...`. Otherwise replace with `https://cap.bmd.gov.bd/bmd-cap-alerts/` for display, and omit disallowed `capUrl` by using the landing page constant (never fetch a URL outside the allow-list).
+12. Strip control characters (except `\n` in description/instruction); cap all strings; never render as HTML. Never log upstream XML bodies.
 
-### 5.3 Client-side CAP normalisation
+### 5.3 Client-side CAP state resolution (`features/alerts/capState.ts`)
 
 ```ts
-export type CapTemporalStatus = 'active' | 'upcoming' | 'expired' | 'unknown';
+export type CapFeedStatus =
+  | 'live'        // fetch succeeded, freshness fresh <= 6 min, online, >= 1 item
+  | 'aging'       // fetch succeeded, 6-20 min
+  | 'stale'       // fetch succeeded earlier snapshot, > 20 min or offline
+  | 'offline'     // offline with snapshot
+  | 'error'       // fetch failed, snapshot exists
+  | 'unavailable' // fetch failed, no snapshot
+  | 'empty_feed'; // fetch succeeded but RSS had zero items
 
-export function capTemporalStatus(alert: CapAlert, now: Date): CapTemporalStatus {
-  if (!alert.expiresAt) return 'unknown';
-  const expires = Date.parse(alert.expiresAt);
-  if (!Number.isFinite(expires) || expires <= now.getTime()) return 'expired';
-  const startsAt = alert.effectiveAt ?? alert.onsetAt ?? alert.sentAt;
-  if (startsAt && Date.parse(startsAt) > now.getTime()) return 'upcoming';
-  return 'active';
+export type CapResolvedState =
+  | 'active_confirmed'   // only when feedStatus === 'live' and all CAP safety checks pass
+  | 'active_unverified'  // temporally active, but feed not live (aging/stale/offline/error)
+  | 'upcoming'           // valid future effectiveAt, valid future expiresAt, not cancelled/superseded
+  | 'expired'            // expiresAt <= now
+  | 'superseded'         // referenced by a later Update in the feed
+  | 'cancelled'          // msgType Cancel, or referenced by a Cancel in the feed
+  | 'non_public'         // status != actual, scope != public, or msgType ack/error
+  | 'timing_unknown';    // missing/invalid effectiveAt or expiresAt, or expiresAt <= effectiveAt
+
+export interface CapResolution {
+  feedStatus: CapFeedStatus;
+  activeConfirmed: ResolvedCapAlert[];   // counted as active; polygons allowed (feed live only)
+  activeUnverified: ResolvedCapAlert[];  // warning shown; NOT counted confirmed; NO polygons
+  upcoming: ResolvedCapAlert[];          // listed only; no active count/polygons
+  expiredRecent: ResolvedCapAlert[];     // sent/effective within 30 days; neutral bulletin style
+  superseded: ResolvedCapAlert[];
+  cancelled: ResolvedCapAlert[];
+  dataQuality: Array<{ alertId: string; state: 'non_public' | 'timing_unknown'; reason: string }>;
 }
+
+export function resolveCapAlerts(input: {
+  alerts: CapAlert[];
+  now: Date;
+  feedStatus: CapFeedStatus;
+}): CapResolution;
 ```
 
-- “Active” requires a valid future `expiresAt`; missing expiry is `unknown` and never counted as active.
-- `sourceUpdatedAt` for the feed is `BmdCapResponse.sourceUpdatedAt`; freshness uses `fetchedAt` age (see data-flow).
-- Hazard mapping for categories: CAP alerts are always tagged `official`; additionally tagged `weather` in the timeline (official CAP feed is meteorological). Never auto-tag as `flood`.
-- Client React Query key `['bmd-cap']`; staleTime 5 min; refetchInterval 5 min; service worker NetworkOnly.
+**Algorithm (order matters; pure and clock-driven at render time):**
+
+1. If `feedStatus` is `unavailable`, return empty arrays (data layer shows unavailable state, never “0 active”). If `empty_feed`, return empty active arrays (UI shows anomaly + BMD link).
+2. Build supersede/cancel sets from `references`: for every alert with `messageType === 'update'`, each referenced identifier in `alerts` is marked `superseded`; for `messageType === 'cancel'`, each referenced identifier is marked `cancelled`. References to alerts outside the latest five have no effect in-app (documented limitation). A cancel message itself is never an emergency item.
+3. For each alert in feed order:
+   - `messageType === 'cancel'` → `cancelled` bucket (if it references in-feed items, those items were already put there by step 2).
+   - `messageType` is `ack`/`error`/`unknown`, or `status !== 'actual'`, or `scope !== 'public'` → `dataQuality` (`non_public`); never active.
+   - alert id in superseded set → `superseded`; alert id in cancelled set → `cancelled`.
+   - primary info missing / event empty → `dataQuality` (`timing_unknown`-class parse issue; reason `missing_primary_info`); never active.
+   - Parse `effectiveAt` and `expiresAt` from the primary info. If either missing/invalid, or `expiresAt <= effectiveAt` → `dataQuality` (`timing_unknown`); never active.
+   - If `now >= expiresAt` → `expiredRecent` only when `sentAt`/`effectiveAt` is within 30 days; else drop.
+   - If `now < effectiveAt` → `upcoming` (valid future window; no active count/polygon).
+   - Else (`effectiveAt <= now < expiresAt`): if `feedStatus === 'live'` → `active_confirmed`; if `feedStatus` is `aging`/`stale`/`offline`/`error` → `active_unverified`.
+4. Only `messageType` `alert` or `update` can reach active/upcoming/expired buckets. `upcoming` is only valid when `expiresAt > effectiveAt` (already checked).
+5. Feed freshness: `fresh <= 6 min`, `aging <= 20 min`, `stale > 20 min`; offline/fetch error forces stale/error regardless of age. `lastBuildDate` is not used for freshness.
+6. Client React Query key `['bmd-cap']`; staleTime 5 min; refetchInterval 5 min; service worker NetworkOnly. Whenever CAP data or `now` changes (at least when crossing effective/expiry boundaries), call `resolveCapAlerts` again. Stored offline snapshots never skip these rules.
+
+**Mandatory UI/state copy**
+
+| State | Copy / rule |
+|---|---|
+| `feedStatus === 'live'` and `activeConfirmed.length === 0` | “BMD CAP ফিডের সর্বশেষ ৫টি আইটেমের মধ্যে সক্রিয় সতর্কতা পাওয়া যায়নি।” + “এটি পুরো দেশে কোনো সতর্কতা নেই এমন নিশ্চয়তা নয় — BMD CAP-এর পূর্ণ তালিকা দেখুন।” + link. Never green all-clear. |
+| `activeConfirmed.length > 0` | Count is scoped: “{n}টি সক্রিয় BMD সতর্কতা (CAP ফিডের সর্বশেষ ৫টির মধ্যে)”. Polygons drawn only for these, only while `live`. |
+| `aging`/`stale`/`offline`/`error` with temporally active items | “সর্বশেষ সফল যাচাই অনুযায়ী সক্রিয় থাকতে পারে, তবে ফিড এখন যাচাইকৃত নয়।” No confirmed count, no polygons. Show last fetch time. |
+| `error` with snapshot | Error notice + “সর্বশেষ সংরক্ষিত তথ্য, যাচাই করা যায়নি” + retry + BMD link. |
+| `unavailable` | Honest unavailable state + BMD link; never “0 active”. |
+| `empty_feed` | “BMD CAP ফিড খালি এসেছে — সতর্কতা নেই বলা যাচ্ছে না” + BMD link. |
+| `expiredRecent` | Neutral/dashed “মেয়াদোত্তীর্ণ বুলেটিন”; never red/active, never on map. |
+
+**Bilingual display:** use `getPrimaryInfo(alert)` for title/event/description/instruction/areas (Bangla primary when available). If an English block exists, offer “ইংরেজি মূল পাঠ দেখুন” in an expandable block with `lang="en"`; Bangla block uses `lang="bn"`. Do not machine-translate; the source supplies both languages.
+
+### 5.4 Explicitly out of contract
+
+- No GloFAS / Open-Meteo Flood API fields, adapters or discharge charts (rejected in Audit 02; see data-source-audit section 3.8).
+- No FFWC river readings, forecast levels or danger-status fields until written authorisation + documentation exist. `Water level` display is “not integrated”; never fabricate.
+- No scraping of the BMD CAP landing page to infer active status; the latest-five feed is the only automated CAP source.
 
 ## 6. Unified timeline contract
 
@@ -496,30 +585,33 @@ export type TimelineVerification =
   | 'derived_open_meteo_cams';
 
 export type TimelineStatus = 'active' | 'upcoming' | 'expired' | 'reported';
+export type TimelineConfirmation = 'confirmed' | 'unverified' | 'not_applicable';
 
 export interface TimelineItem {
-  id: string;                       // `${providerId}:${sourceId}`; air signal uses its documented id
+  id: string;                       // `${providerId}:${sourceId}`
   providerId: ProviderId;
   sourceId: string;                 // CAP identifier, USGS event id, or air signal id
   itemType: TimelineItemType;
-  title: string;                    // original CAP headline/title or Bangla generated title for signals/USGS summary
-  summary: string | null;           // plain text; CAP description excerpt or generated Bangla line
-  instruction: string | null;       // CAP instruction only; null for derived items
-  categories: HazardCategory[];     // includes 'official' for CAP items
-  officialSeverity: CapSeverity | null; // only from CAP; null for non-official items
+  title: string;                    // primaryInfo headline (bn preferred) / feedTitle fallback; generated Bangla for USGS/air
+  summary: string | null;           // plain text from primaryInfo description excerpt or generated Bangla line
+  instruction: string | null;       // CAP primaryInfo instruction only; null for non-official items
+  categories: HazardCategory[];     // CAP: ['official','weather']; USGS: ['earthquake']; air: ['air_quality']
+  officialSeverity: CapSeverity | null; // only from CAP primaryInfo; null for all non-CAP items
   derivedLevel: AqiBandKey | null;  // only for air signals
   verification: TimelineVerification;
   status: TimelineStatus;
+  confirmation: TimelineConfirmation; // official active_confirmed -> confirmed; official active_unverified -> unverified; else not_applicable
   location: {
     scope: 'national' | 'division' | 'district' | 'point';
-    names: string[];                // CAP areaDesc values, or [place] for USGS, or [location.nameEn]
+    names: string[];                // primaryInfo areaDesc values, or [place] for USGS, or [location.nameEn]
     point: LatLng | null;           // USGS epicentre; null for CAP
   };
   issuedAt: string;                 // ISO UTC: CAP sent, USGS time, air window start
   effectiveAt: string | null;
   expiresAt: string | null;
   sourceUrl: string;
-  language: 'en' | 'bn';
+  language: 'en' | 'bn';            // language of title/summary (primaryInfo language; generated Bangla for signals/quakes)
+  originalEnglish?: { headline: string | null; description: string | null; instruction: string | null } | null; // optional expansion for bilingual CAP
 }
 
 export type TimelineFilterType = 'all' | HazardCategory; // 'all' | weather | flood | earthquake | air_quality | official
@@ -536,6 +628,7 @@ export interface TimelineFilters {
 ```ts
 buildTimeline(input: {
   cap: BmdCapResponse | null;
+  capFeedStatus: CapFeedStatus;      // from classifyCapFeed; 'unavailable' when cap is null after failure
   regionalQuakes: EarthquakeFeed | null;
   air: AirQualityData | null;
   location: AdminLocation;
@@ -544,20 +637,28 @@ buildTimeline(input: {
 }): TimelineItem[]
 ```
 
-1. **CAP:** map every alert whose `capTemporalStatus` is `active` or `upcoming` to `official_alert`; `expired` maps to `official_bulletin` only if `sentAt >= now - 30 days`; `unknown` maps to `official_alert` with status `upcoming`? No — map to `official_alert` with `status = 'reported'` is wrong. Instead `unknown` is omitted from counts and shown only as a bulletin-style item with `status: 'reported'`? **Final rule:** any `unknown` temporal status is omitted from the timeline to avoid misstating urgency; it still appears on `/flood`? No — it is listed in the CAP feed warnings. This edge case is documented in tests. (CAP profile requires expiry; expected rare.)
-2. **USGS:** filter regional events by `time >= now - 30 days` and haversine distance ≤ 500 km; map to `reported_event`; title `ভূমিকম্প: M{magnitude} — {place}`; summary generated in Bangla with depth, local time and distance; `categories = ['earthquake']`; `issuedAt = event.time`; `sourceUrl = event.url`.
-3. **Air signal:** if `buildAirSignal` returns a signal, map to `monitoring_signal`; `categories = ['air_quality']`; `issuedAt = validFrom`; `expiresAt = validUntil`; `sourceUrl = Open-Meteo air docs`; `verification = 'derived_open_meteo_cams'`.
-4. Sort by `issuedAt` descending; tie-break by `id` ascending for determinism.
-5. Apply type filter: `all` → all items; `official` → `categories.includes('official')`; `weather` → `categories.includes('weather')`; `earthquake` → `categories.includes('earthquake')`; `air_quality` → includes `air_quality`; `flood` → includes `flood` (currently always empty → UI shows dedicated FFWC empty state, not generic “no results”).
+1. **CAP:** run `resolveCapAlerts({ alerts: cap.alerts, now, feedStatus: capFeedStatus })`.
+   - `activeConfirmed` → `official_alert`, `status: 'active'`, `confirmation: 'confirmed'`.
+   - `activeUnverified` → `official_alert`, `status: 'active'`, `confirmation: 'unverified'`.
+   - `upcoming` → `official_alert`, `status: 'upcoming'`, `confirmation: 'not_applicable'`.
+   - `expiredRecent` → `official_bulletin`, `status: 'expired'`.
+   - `superseded`/`cancelled`/`non_public`/`timing_unknown` are **not** timeline emergency items; they remain in resolution buckets/data quality and are surfaced only in Data Sources warnings or neutral recent-bulletin metadata. They never increment counts.
+   - Build title/summary/instruction/areas from `getPrimaryInfo(alert)` (Bangla preferred). If an English info also exists, populate `originalEnglish`; never merge area/polygon geometry across languages.
+2. **USGS:** filter regional events by `time >= now - 30 days` and haversine distance ≤ 500 km; map to `reported_event`; `categories = ['earthquake']`; `issuedAt = event.time`; `sourceUrl = event.url`; `language: 'bn'`; `confirmation: 'not_applicable'`.
+3. **Air signal:** if `buildAirSignal` returns a signal, map to `monitoring_signal`; `categories = ['air_quality']`; `issuedAt = validFrom`; `expiresAt = validUntil`; `sourceUrl = Open-Meteo air docs`; `verification = 'derived_open_meteo_cams'`; `language: 'bn'`.
+4. Sort by `issuedAt` descending; tie-break by `id` ascending; deduplicate by `id` before filtering.
+5. Apply type filter: `all` → all items; `official` → `categories.includes('official')`; `weather` → includes `weather`; `earthquake` → includes `earthquake`; `air_quality` → includes `air_quality`; `flood` → includes `flood` (always empty in MVP → dedicated FFWC source state, not generic “no results”). Note: `activeUnverified` CAP items remain under `official` with confirmation `unverified`; only `activeConfirmed` contributes to confirmed active counts.
 6. Apply range filter to `issuedAt`: `24h` = now − 24 h, `7d`, `30d`, `all`.
-7. Counts for filter chips are computed **before** the type filter but **after** the range filter, so chip counts match what clicking them would show. Official active count is computed separately from unfiltered CAP active alerts.
-8. Deduplicate by `id` before filtering.
+7. Chip counts are computed **before** the type filter but **after** the range filter. Official active count is `resolution.activeConfirmed.length` (scope wording: among latest 5 CAP items); unverified items are counted separately/labelled, never added into confirmed active count.
+8. **No-all-clear rule:** if CAP is healthy and `activeConfirmed.length === 0`, show the scoped latest-five message + caveat + BMD link. Fetch error without snapshot must never render an empty timeline as if no alerts existed.
 
 ### 6.2 Timeline UI labels
 
-| itemType | Bangla badge | English source term |
+| itemType / state | Bangla badge | English source term |
 |---|---|---|
-| `official_alert` | সরকারি সতর্কতা | BMD CAP alert |
+| `official_alert` + confirmed + active | সরকারি সতর্কতা | BMD CAP alert (confirmed active) |
+| `official_alert` + unverified + active | যাচাই করা যায়নি | BMD CAP alert (last known active, feed not live) |
+| `official_alert` + upcoming | আসন্ন সরকারি সতর্কতা | BMD CAP upcoming |
 | `official_bulletin` | মেয়াদোত্তীর্ণ সরকারি বুলেটিন | Expired BMD CAP bulletin |
 | `reported_event` | জানানো ভূমিকম্প | Reported USGS event |
 | `monitoring_signal` | মডেলভিত্তিক সংকেত | Model-derived signal |
@@ -577,21 +678,24 @@ buildTimeline(input: {
 | US AQI | index | integer | integer |
 | Magnitude | M | one decimal | one decimal, e.g. M4.8 |
 | Depth / distance | km | source / derived | one decimal for distance; depth integer or one decimal |
-| Water level | not integrated | — | never fabricated |
+| Water level / river discharge | **not integrated** | — | never fabricated; no GloFAS m³/s shown; Flood page links to FFWC |
 | User-facing timezone | Asia/Dhaka | UTC in storage | `Intl.DateTimeFormat('bn-BD', { timeZone: 'Asia/Dhaka', ... })` with Bangla date; tabular Latin digits for timestamps to match official bulletins |
 | CAP official times | UTC in source | ISO UTC | Convert to Dhaka time and label “ঢাকা সময়”; keep source text untouched |
+| CAP alert text | source en + bn | plain text, capped | `bn-bd` primary when available, English `originalEnglish` expandable (`lang="en"`), Bangla block `lang="bn"` |
 
-- Naive timestamps from Open-Meteo are converted with the response's `utc_offset_seconds`. Never use the browser's local timezone for conversion (a diaspora user in another timezone must still see Dhaka time).
-- Null values render as “তথ্য নেই” (data unavailable), never 0, “N/A” alone, or a dash with no explanation.
+- Naive timestamps from Open-Meteo are converted with the response's `utc_offset_seconds`; CAP timestamps are ISO with offsets. Never use the browser's local timezone for conversion.
+- Null values render as “তথ্য নেই”, never 0, “N/A” alone, or a dash with no explanation.
 
-## 8. Proxy tests that must exist
+## 8. Proxy and state tests that must exist
 
-- Parses recorded real RSS + CAP XML fixtures into `BmdCapResponse`; all timestamps ISO UTC; polygons swapped to `[lon, lat]`.
-- Single CAP item failure produces `detailStatus: 'partial'` and a warning while other items stay complete.
-- RSS non-200, timeout, oversized body, malformed XML → 502 error envelope, no upstream body leak.
+- Parses recorded real RSS + CAP XML fixtures (all 5 items) into `BmdCapResponse`; all timestamps ISO UTC; both `en-us` and `bn-bd` info blocks retained; polygon counts per info block are 71/313/1/14/106 (not doubled); areas/polygons only from primary info (fallback single other info only if primary empty) and swapped to `[lon, lat]`.
+- `primaryInfoLanguage` picks `bn-bd` when complete, falls back to `en-us`, then first; partial detail never becomes active.
+- Single CAP item failure produces `detailStatus: 'partial'` and a warning while other items stay complete; partial alerts have no info and never active.
+- RSS non-200, timeout, oversized body, malformed XML → 502 error envelope, no upstream body leak. RSS with zero items → 200, `feedItemCount: 0`, warning; client `empty_feed`.
 - Non-GET method → 405.
-- Configurable limits (max 5 items, 700 polygons/alert, 60k coordinates) enforced; warnings added when truncated.
-- URLs outside `cap.bmd.gov.bd` are dropped/replaced.
+- Configurable limits (max 5 items, 700 polygons/alert, 60k coordinates) enforced; warnings added when truncated; invalid polygons dropped.
+- URLs outside allowed hosts are replaced/omitted; no upstream URL fetched from untrusted input.
 - Response headers: `Cache-Control`, `X-Content-Type-Options`.
-- Client `capTemporalStatus` handles active, upcoming, expired, missing expiry, invalid expiry, timezone boundaries.
-- `buildTimeline` dedupes, filters and counts correctly for empty CAP feed, expired-only feed, active CAP + regional quake + AQ signal, and flood-filter empty state.
+- `classifyCapFeed` covers live/aging/stale/offline/error/unavailable/empty_feed boundaries at 6 and 20 minutes and missing `lastBuildDate` (not stale by itself).
+- `resolveCapAlerts` tests: current real feed (5 expired, 0 active_confirmed, no polygons); active Alert with live feed → confirmed; active Alert with aging/stale/offline/error feed → active_unverified (no confirmed count/polygons); future effectiveAt → upcoming; expiresAt <= effectiveAt → timing_unknown; missing/invalid effectiveAt or expiresAt → timing_unknown (never active); status Exercise/Test/Draft/System → non_public; scope Restricted/Private → non_public; msgType Cancel/Ack/Error → cancelled/non_public; Update referencing an in-feed alert supersedes the old one; Cancel referencing an in-feed alert cancels it even if its own expiry is future; reference to identifier outside feed has no effect; clock crossing expiry moves active→expired at render time; expired older than 30 days dropped; latest-five copy never says no warnings exist nationwide.
+- `buildTimeline` dedupes, filters and counts correctly for empty-feed anomaly, expired-only feed, confirmed active + regional quake + AQ signal, active_unverified item, cancelled/superseded items excluded, flood-filter FFWC state, category/range counts consistent, bilingual `originalEnglish` populated.

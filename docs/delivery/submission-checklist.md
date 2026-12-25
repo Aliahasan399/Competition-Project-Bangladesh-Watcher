@@ -2,7 +2,7 @@
 
 **Deadline:** 7 January 2027, 11:59 PM Asia/Dhaka  
 **Internal target:** submit by 6:00 PM Asia/Dhaka on 7 January 2027  
-**Last checked:** 25 December 2026 (pre-build; most items are necessarily open)
+**Last checked:** 25 December 2026 (pre-build, updated after Pre-Build Audit 02; most items are necessarily open)
 
 ## 1. Fixed submission facts
 
@@ -11,7 +11,7 @@
 | Project name | **Bangladesh Watcher** | Confirmed |
 | Selected problem | **Problem 01 — Bangladesh Watcher** | Confirmed |
 | Participation | Individual developer | Confirmed |
-| One-line solution | A Bangla-first platform that brings verified Bangladesh weather, flood, river, air-quality, earthquake and emergency information into one location-aware monitoring dashboard. | Drafted; refine only if build differs |
+| One-line solution | A Bangla-first platform that brings verified Bangladesh weather, air-quality, earthquake and official warning information into one location-aware monitoring dashboard, and links users to official flood and river sources. | Corrected in Audit 02; does not claim live river-level integration |
 | Repository | https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher | Exists; **currently private** — owner must make public before submission if required |
 | Live application | Pending deployment | Not yet deployed; requires host authorisation |
 | Demo video | Pending recording + upload | Not yet recorded; needs running app |

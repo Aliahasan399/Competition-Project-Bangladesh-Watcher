@@ -218,7 +218,7 @@ Three families, woff2 only, `font-display: swap`. Preload only the variable Bang
 - First viewport on 1366×768 must show TopBar, SituationStrip, WeatherHero, AirQualityCard and AlertsCard without scrolling.
 - WeatherHero is the widest tile: big temperature, weather condition in Bangla, feels-like/humidity/wind triad, 24-hour temperature line + precipitation bars, “পূর্বাভাস” badge, source footer.
 - AirQualityCard: large US AQI numeral, coloured band pill + Bangla band label, a compact six-segment scale with marker, PM2.5 as secondary, “মডেলভিত্তিক” badge, source footer.
-- AlertsCard: if active official alerts exist, count + most severe title + expiry; if none, calm confirmation “BMD CAP ফিডে সক্রিয় সতর্কতা নেই” with last feed check; if feed failed, error state + BMD link. Never green “all clear”.
+- AlertsCard: if confirmed active official alerts exist, show the count scoped as “CAP ফিডের সর্বশেষ ৫টির মধ্যে” + most severe title + expiry; if the live feed is healthy with none, show the scoped calm state “BMD CAP ফিডের সর্বশেষ ৫টি আইটেমের মধ্যে সক্রিয় সতর্কতা পাওয়া যায়নি” + “পুরো দেশে সতর্কতা নেই এমন নিশ্চয়তা নয়” + BMD CAP page link + last feed check; if aging/stale/offline with temporally active items, show the unverified warning (“যাচাইকৃত নয়”, no polygons); if the feed failed, show the error state + BMD link. Never green “all clear” and never claim there are no warnings nationwide.
 - FloodSourceCard: river-gauge glyph, “নদীর পানির স্তর এখন এখানে নেই”, one sentence why, buttons “FFWC অ্যাপ দেখুন” and “কেন?” linking to `/flood`.
 - SourceStatusList: provider name, status dot, last success/fetch age, link to `/sources`; includes FFWC as “সংযুক্ত নয়”.
 - Hazard visibility from Settings hides the corresponding tile(s) but never removes the route from navigation.
@@ -228,7 +228,7 @@ Three families, woff2 only, `font-display: swap`. Preload only the variable Bang
 ### 5.2 Alert Center (`/alerts`)
 
 - H1 “সতর্কতা ও হালনাগাদ”, subtitle explains three kinds of items in one sentence.
-- Summary row: active official alerts (if any), recent official bulletins (expired), reported regional earthquakes, model air signals. Small counts with labels, not big KPI cards.
+- Summary row: confirmed active official alerts (scoped to the latest-five feed), unverified active (if feed not live, shown separately), recent official bulletins (expired), reported regional earthquakes, model air signals. Small counts with labels, not big KPI cards.
 - Sticky filter bar below page header: category chips (সব, সরকারি, আবহাওয়া, ভূমিকম্প, বায়ুর গুণমান, বন্যা ও নদী) with counts; date range segmented control (২৪ ঘণ্টা, ৭ দিন, ৩০ দিন, সব). Chips wrap on mobile, horizontally scroll only if necessary with visible fade.
 - Legend row explaining item types and colours; link to `/sources`.
 - Timeline grouped by Dhaka date with a left rail and date labels. Each item is an `AlertCard`.
@@ -240,9 +240,9 @@ Three families, woff2 only, `font-display: swap`. Preload only the variable Bang
 
 - H1 “বাংলাদেশের মানচিত্র”, short instruction “জেলা বেছে নিন, স্তর চালু-বন্ধ করুন, সূত্রের সঙ্গে দেখুন।”
 - Full-width map (desktop: left 320 px layer/legend panel + map; mobile: map first at ~60vh, layer button opens bottom sheet with toggles and legend).
-- Layers: Districts (always base, selectable), Official warnings (CAP active/upcoming only, default on if present), Earthquakes (regional 90 days, default on), Selected location highlight. Global quake layer excluded from map clutter; available on Earthquakes page list/map toggle if needed.
+- Layers: Districts (always base, selectable), Official warnings (`active_confirmed` only, only while the CAP feed is live/fresh; default on if present), Earthquakes (regional 90 days, default on), Selected location highlight. Upcoming, expired, unverified, superseded and cancelled CAP items never draw map polygons.
 - Clicking/tapping a district selects it (updates `?loc=` and shows a small “এই জেলার সারসংক্ষেপ” action linking to `/`); selected marker/label visible.
-- Legend always visible on desktop, behind “চিহ্ন” button on mobile. “বাংলাদেশে ফিরুন” reset control. If 0 active CAP alerts: layer row states “কোনো সক্রিয় সতর্কতা নেই (BMD CAP)”, toggle disabled with explanation.
+- Legend always visible on desktop, behind “চিহ্ন” button on mobile. “বাংলাদেশে ফিরুন” reset control. If there are 0 confirmed active CAP alerts: layer row states “CAP ফিডের সর্বশেষ ৫টির মধ্যে সক্রিয় সতর্কতা নেই (BMD CAP)” with toggle disabled + scope caveat; if the feed is not live, row states “CAP ফিড যাচাইকৃত নয় — সতর্কতার এলাকা দেখানো হচ্ছে না”.
 - Below map: accessible text list of active warnings/events; map container has `aria-label` and keyboard instructions.
 
 ### 5.4 Weather (`/weather`)
@@ -305,12 +305,16 @@ Three families, woff2 only, `font-display: swap`. Preload only the variable Bang
 | Use my location | আমার অবস্থান ব্যবহার করুন |
 | Geolocation note | অবস্থান শুধু নিকটতম জেলা বের করতে এই ব্রাউজারেই ব্যবহৃত হয়; কোথাও সংরক্ষণ করা হয় না। |
 | Favourites | প্রিয় এলাকা |
-| Empty CAP (healthy) | এই মুহূর্তে BMD CAP ফিডে কোনো সক্রিয় সতর্কতা নেই। সাম্প্রতিক বুলেটিন নিচে দেখানো হয়েছে। |
-| Feed error | BMD CAP সতর্কতা এখন পাওয়া যাচ্ছে না। সরাসরি BMD CAP পেজে দেখুন। |
+| Empty CAP (healthy, live, zero active among latest 5) | BMD CAP ফিডের সর্বশেষ ৫টি আইটেমের মধ্যে সক্রিয় সতর্কতা পাওয়া যায়নি। এটি পুরো দেশে কোনো সতর্কতা নেই এমন নিশ্চয়তা নয় — BMD CAP-এর পূর্ণ তালিকা দেখুন। সাম্প্রতিক মেয়াদোত্তীর্ণ বুলেটিন নিচে আলাদা করে দেখানো হয়েছে। |
+| CAP feed aging/stale/offline | সর্বশেষ সফল যাচাই অনুযায়ী সক্রিয় থাকতে পারে, তবে ফিড এখন যাচাইকৃত নয়। CAP ফিডের সর্বশেষ যাচাই: {সময়}। |
+| Feed error (snapshot exists) | BMD CAP সতর্কতা এখন যাচাই করা যাচ্ছে না। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে, যা পুরোনো হতে পারে; সরাসরি BMD CAP পেজে দেখুন। |
+| Feed unavailable (no snapshot) | BMD CAP সতর্কতা এখন পাওয়া যাচ্ছে না। সরাসরি BMD CAP পেজে দেখুন। |
+| CAP unverified active | সর্বশেষ যাচাই অনুযায়ী সক্রিয় — ফিড এখন যাচাইকৃত নয়; মানচিত্রে এলাকা দেখানো হচ্ছে না। |
+| CAP feed empty (0 RSS items) | BMD CAP ফিড খালি এসেছে — সতর্কতা নেই বলা যাচ্ছে না। সরাসরি BMD CAP পেজে দেখুন। |
 | Weather model note | পূর্বাভাস ও বর্তমান মান মডেলভিত্তিক; স্থানীয় স্টেশনের সরাসরি পাঠ নয়। |
 | Air model note | CAMS global মডেলের প্রায় ৪৫ কিমি গ্রিড; স্থানীয় মনিটরিং স্টেশনের পাঠ নয়। |
 | Air signal | মডেলভিত্তিক বায়ু মান সংকেত — সরকারি সতর্কতা নয়। |
-| Flood unavailable | FFWC-এর নদীর পানির স্তর বা বন্যার পূর্বাভাস এই অ্যাপে সরাসরি যুক্ত নেই। সরকারি FFWC সূত্রে দেখুন। |
+| Flood unavailable | FFWC-এর নদীর পানির স্তর বা বন্যার পূর্বাভাস এই অ্যাপে সরাসরি যুক্ত নেই। মডেলভিত্তিক নদীর প্রবাহ (GloFAS) প্রদর্শিত হয় না। সরকারি FFWC সূত্রে দেখুন। |
 | Earthquake empty | এই সময়সীমায় নির্বাচিত শর্তে কোনো ভূমিকম্প পাওয়া যায়নি। এর অর্থ এই নয় যে ভূমিকম্প হয়নি। |
 | Offline banner | আপনি অফলাইনে আছেন — সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে, যা পুরোনো হতে পারে। |
 | Stale card | এই তথ্য পুরোনো হতে পারে। সর্বশেষ সংগ্রহ: {সময়}। |

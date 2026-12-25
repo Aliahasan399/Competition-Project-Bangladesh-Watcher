@@ -20,6 +20,8 @@ A Bangla-first, mobile-friendly monitoring PWA that combines four verified live 
 
 - Accounts, server database, push notifications, native apps.
 - River gauge ingestion, flood classification or in-app emergency instructions.
+- GloFAS/Open-Meteo Flood API discharge ingestion (rejected in Audit 02: wrong-cell selection at 6/8 COD-AB points, modeled discharge is not water level).
+- Unauthorised FFWC or BMD USF ingestion; no scraping of gated or undocumented endpoints.
 - Lightning, fire, road-accident or dengue modules.
 - Paid tiers, ads, institutional APIs or white-labelling.
 - A full replacement for DDM AWARE, BMD, FFWC or USGS.
@@ -68,30 +70,31 @@ flowchart LR
 3. **Local-first geography.** A processed COD-AB dataset is bundled with the app: no runtime geocoding, no external map-data dependency for district polygons, and offline location selection still works.
 4. **Adapters isolate providers.** Each provider has one adapter that validates raw payloads, normalises timestamps/units and returns a typed `ProviderResult`. Pages never read raw API shapes.
 5. **Derived data is explicit.** Values such as distance from a district, AQI category and air-quality signals are computed in pure functions with documented rules. They are never labelled official.
-6. **Honest omissions are part of the design.** FFWC and BMD USF are not integrated and appear as source/link-out entries with clear explanations.
+6. **Honest omissions are part of the design.** FFWC, BMD USF and GloFAS are not integrated and appear as source/link-out entries with clear explanations. FFWC access is pending a written request that has not been sent.
 
 ## 3. Technology stack
 
-Versions below were read from the npm registry and peer-dependency metadata on **25 December 2026**. They are the intended baseline, not a lockfile. On 1 January 2027, re-run the version check, install, and record the resolved versions in the README. Do not force peer overrides.
+Versions below were checked against npm registry metadata and official documentation on **25 December 2026** (Pre-Build Audit 02). They are the intended baseline, not a lockfile. On 1 January 2027, re-run the version check, install, and record the resolved versions in the README. Do not force peer overrides. Full details and required peers: [dependency-compatibility.md](dependency-compatibility.md).
 
 | Layer | Choice | Latest checked | Why this choice |
 |---|---|---|---|
-| Build tool | Vite | 8.4.6 | Fast static SPA build, first-class TS/React support, simple static output with one `api/` function |
+| Runtime | Node.js | Local 26.5.0; host **24 LTS** | Vite 8 needs `^20.19 \|\| >=22.12`; React Router 8 needs `>=22.22.0`; Vitest 5 supports `^22.12 \|\| ^24 \|\| >=26`. Set `engines.node >=22.22.0`; use Node 24 on the host |
+| Build tool | Vite | 8.4.6 | Fast static SPA build, first-class TS/React support, simple static output with one `api/` function; `@vitejs/plugin-react@6.4.0` peers `vite ^8`, extra Oxc/Babel peers optional |
 | UI runtime | React + ReactDOM | 19.3.1 | Required by React Router 8 and react-leaflet 5; modern concurrent rendering |
 | Language | TypeScript | **6.0.3** (chosen) | npm `latest` is 7.1.2, but `typescript-eslint@8.77.0` declares peer range `<6.1.0`. Pin 6.0.3 so lint and typecheck agree; revisit TS 7 when ESLint tooling supports it |
 | Styling | Tailwind CSS + `@tailwindcss/vite` | 4.3.5 | CSS-first config, small output, design tokens live in one CSS file |
-| Routing | React Router (data router) | 8.5.5 | Nine routes, nested shell, URL search params for selected location and filters |
+| Routing | React Router (data router) | 8.5.5 | Nine routes, nested shell, URL search params. **Install `react-router` only** (no `react-router-dom` in v8); import `RouterProvider` from `react-router/dom` and everything else from `react-router`. Package requires Node **>=22.22.0** |
 | Server state | TanStack Query | 5.108.9 | Per-provider staleness, deduplication, retries, manual refresh, status inspection |
 | Runtime validation | Zod | 4.6.7 | Validate untrusted JSON/XML conversions at the provider boundary |
-| Maps | Leaflet + react-leaflet | 1.9.4 / 5.0.0 | Lightweight, mobile touch support, GeoJSON layers for districts and CAP polygons |
-| Charts | Recharts | 3.11.3 | Small set of accessible SVG charts; table alternative always available |
+| Maps | Leaflet + react-leaflet | 1.9.4 / 5.0.0 | Lightweight, mobile touch support, GeoJSON layers for districts and CAP polygons; add `@types/leaflet@1.9.23` |
+| Charts | Recharts + `react-is` | 3.11.3 + 19.3.1 | Small set of accessible SVG charts; table alternative always available. **`react-is` is a required peer and must be installed explicitly** |
 | Icons | Lucide React | 1.96.0 | Consistent 1.75 px stroke icon family, tree-shakeable |
 | CAP XML parsing | fast-xml-parser | 5.12.2 | Server-side parsing of CAP 1.2, no DOM dependency |
-| PWA | vite-plugin-pwa (injectManifest) | 2.0.0 | Precached shell/static assets with a custom service worker so `/api/bmd-cap` is never cached |
+| PWA | vite-plugin-pwa (injectManifest) + Workbox | 2.0.0 + 7.4.1 | Custom service worker caches shell/static assets only; `/api/bmd-cap` is NetworkOnly. Required peers `workbox-build@7.4.1` and `workbox-window@7.4.1`; SW imports `workbox-core/precaching/routing/strategies`. App types include `vite-plugin-pwa/client` |
 | Fonts | Fontsource: Anek Bangla Variable, Hind Siliguri, IBM Plex Mono | 5.3.x | Self-hosted, OFL, offline-safe Bangla + Latin pairing (3 families) |
 | Tests | Vitest + Playwright + axe-core/playwright | 5.1.2 / 1.66.1 / 4.14.1 | Unit/contract tests plus real-browser E2E and automated accessibility checks |
 | Quality | ESLint 10 + typescript-eslint 8.77 + Prettier 3.10.3 | checked | Flat config lint + formatting check |
-| Deployment | Vercel static + `/api` Node function (`@vercel/node` types only) | 44.0.0 | Free tier, CDN, same-origin function; Cloudflare Pages Functions is the fallback |
+| Deployment | Vercel static + `/api` Node function | Node handler typed with `@types/node@24.19.5` | Free tier, CDN, same-origin function; **do not install `@vercel/node`** (peer on `@vercel/build-utils`); Cloudflare Pages Functions is the fallback |
 
 ### Alternatives considered and rejected
 
@@ -103,7 +106,7 @@ Versions below were read from the npm registry and peer-dependency metadata on *
 | Redux / Zustand | Preference state is small; React context + `useReducer` + localStorage is sufficient. Server state belongs to TanStack Query. |
 | Database / auth | No multi-user features in MVP; favourites and last-good snapshots are local. |
 | Zustand-style global store for API data | Duplicates TanStack Query and creates stale-data bugs. |
-| BMD USF / FFWC scraping | No documented terms or protected endpoints; unacceptable product and legal risk. |
+| BMD USF / FFWC / GloFAS scraping or integration | FFWC/BMD USF are gated or undocumented. GloFAS failed live reliability tests: at 6/8 COD-AB administrative points the nearest cell returned <1% of the best nearby cell; 0.1? offsets changed discharge at least 98.7?. Not acceptable for a trustworthy flood display. |
 
 ## 4. Runtime topology and deployment
 
@@ -157,9 +160,10 @@ src/
     dashboard/DashboardPage.tsx
     alerts/AlertsPage.tsx
     alerts/buildTimeline.ts   # official CAP + USGS + AQ signal merge/filter
+    alerts/capState.ts        # pure CAP state resolution: active_confirmed/active_unverified/upcoming/expired/etc.
     map/MapPage.tsx
     weather/WeatherPage.tsx
-    flood/FloodPage.tsx
+    flood/FloodPage.tsx      # honest FFWC source page; no GloFAS discharge
     air/AirQualityPage.tsx
     air/aqi.ts                # US EPA band + signal rule
     earthquakes/EarthquakesPage.tsx
@@ -177,7 +181,7 @@ src/
     timeline.ts               # TimelineItem + filters
     cap.ts                    # shared CAP shapes (also used by server)
   data/
-    bd-locations.json         # generated + reviewed from COD-AB
+    bd-locations.json         # generated from COD-AB + reviewed Bangla names/aliases
     bd-districts.geojson      # simplified for map
     geography-meta.json       # source, licence, checksum, generated date
   pwa/
@@ -252,11 +256,11 @@ The map is the heaviest visual component. It loads lazily with `React.lazy` and 
 
 - **Untrusted input:** all external JSON/XML is validated; text rendered as React text only, never as HTML. External URLs are restricted to `https:` and known domains for official links.
 - **Proxy hardening:** `/api/bmd-cap` is a fixed-URL GET with no user-controlled target. It enforces upstream timeouts, response-size caps (RSS ≤ 200 KB, each CAP ≤ 600 KB), maximum 5 CAP fetches and a total time budget. No request data is logged beyond aggregate status.
-- **Secrets:** none required for MVP. `.env*` ignored except `.env.example`; no keys in client bundles.
+- **Secrets:** none required for MVP. `.env*` ignored except `.env.example`; no keys in client bundles. The Keenable research MCP key remains in `~/.config/opencode/secrets/`, outside the repo; project `.opencode/` and `opencode.json*` are git-ignored. Probe scripts strip URL query strings before writing evidence so temporary presigned URLs (e.g. HDX/S3) never enter new commits. Gitleaks (default rules + custom Keenable/FFWC-header rules) must pass current tree and full history before pushes/public release; historical expired token is documented in `.gitleaksignore` and the Audit 02 report.
 - **Headers:** CSP (`default-src 'self'`; connect to Open-Meteo and USGS; img/tile origins for CARTO/OSM; style/font self), `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` disabling camera/microphone. Geolocation needs no policy allow beyond self.
 - **Geolocation:** explicit button only; `navigator.geolocation.getCurrentPosition`; nearest district computed locally; precise coordinates are not persisted; weather requests use the district centroid, not raw device coordinates. This keeps location privacy simple and predictable.
 - **Local storage:** no sensitive data; only preferences and public snapshots. A “Clear local data” action resets both stores and caches.
-- **Dependencies:** minimal set; `npm audit` and licence check before submission; avoid packages with install scripts where possible.
+- **Dependencies:** minimal set; `npm audit` and licence check before submission; avoid packages with install scripts where possible. Apply [dependency-compatibility.md](dependency-compatibility.md) (peer/engine checks, no forced overrides).
 
 ## 10. Reliability and observability
 
@@ -291,6 +295,8 @@ Mocks never replace live verification. Deterministic tests use recorded real pay
 | ADR-05 | No FFWC ingestion | Honest product gap; flood page is source explanation + link-out |
 | ADR-06 | No BMD USF ingestion | Avoids undocumented API dependency |
 | ADR-07 | LocalStorage for preferences and snapshots; no database | Zero backend state cost; cap snapshot size, validate on read |
-| ADR-08 | Leaflet + simplified GeoJSON | Small, predictable map; less visual polish than vector maps is acceptable |
+| ADR-08 | Leaflet + simplified GeoJSON from COD-AB | Small, predictable map; geoBoundaries not mixed; representative points use capital if unique and verified, else point-on-surface inside polygon |
+| ADR-11 | CAP active-confirmation state machine | Active count/polygons require fresh feed + Actual/Public + Alert/Update + valid effective/expires + not superseded/cancelled; latest-five zero-active is scoped wording, never all-clear; bilingual `info` preferred `bn-bd` |
+| ADR-12 | No GloFAS flood module | Wrong-cell selection and modeled discharge make it unreliable for public flood status; FFWC stays link-out pending written access |
 | ADR-09 | Model-derived AQ signal separated from official alerts | Keeps alert centre useful without impersonating an authority |
 | ADR-10 | PWA shell cache only; never cache CAP in service worker | Offline shell is safe; stale data is visible with timestamps |

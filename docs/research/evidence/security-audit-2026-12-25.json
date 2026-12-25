@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "auditDateUtc": "2026-12-25",
+  "auditDateDhaka": "2026-12-25",
+  "scope": "Local repository working tree and full local Git history of Aliahasan399/Competition-Project-Bangladesh-Watcher (before/after Audit 02 docs; no application code exists yet).",
+  "tooling": {
+    "gitleaks": "8.30.1",
+    "gitleaksConfig": "default rules + custom rules: keenable-api-key (keen_ + 60+ chars), ffwc-internal-header-value (literal assignment to x-ffwc-internal-key)",
+    "redaction": "100% (no secret values recorded in reports or this evidence file)",
+    "git": "2.55.0.windows.3",
+    "otherChecks": [
+      "git branch -a / for-each-ref / tag -l / stash list",
+      "git status --short --ignored",
+      "git log --all history + author/date inspection",
+      "git rev-list --objects --all size listing",
+      "git log --all -p regex for keen_[A-Za-z0-9_]{40,}",
+      "git log --all --name-only search for env/secret/token/credential/opencode config names"
+    ]
+  },
+  "repositoryStateBeforeAudit02DocsCommit": {
+    "branch": "main",
+    "remote": "https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher.git (no credentials in URL; repo PRIVATE on GitHub)",
+    "branches": ["refs/heads/main", "refs/remotes/origin/main"],
+    "tags": [],
+    "stashes": [],
+    "commitsBeforeAudit02": ["cb557e9", "004bc65", "7dedc32", "ab6f09b"],
+    "audit02ToolingCommit": "90432dd",
+    "trackedFilesBeforeAudit02DocsCommit": 29,
+    "envFilesTracked": [],
+    "opencodeOrMcpConfigFilesTracked": [],
+    "ignoredFilesPresent": [],
+    "largestHistoryObjectBytes": "about 44 KB (docs/research/evidence/api-probe-latest.json); no large archives committed"
+  },
+  "findings": [
+    {
+      "id": "SEC-01",
+      "rule": "aws-access-token (gitleaks default)",
+      "classification": "Temporary presigned object-storage URL, not a durable AWS secret key",
+      "file": "docs/research/evidence/api-probe-latest.json",
+      "linesInOldCommits": 288,
+      "commits": ["004bc65", "ab6f09b"],
+      "cause": "probe-sources.mjs stored response.url (finalUrl) for the HDX XLSX download; HDX redirected to a presigned S3 URL whose query contained a temporary access key id, signature and security token.",
+      "secretValuesRecordedHere": false,
+      "credentialLifetime": "Short-lived presigned URL; its Expires epoch decoded to 2026-12-25T07:20:35Z (about 2 hours after issue). By the time of the audit and report (07:26Z and later) it was already expired.",
+      "status": "Resolved for current tree; history preserved without force-push because the token is expired",
+      "remediation": [
+        "Added stripUrlQuery() in scripts/probe-sources.mjs so recorded finalUrl never includes query strings or fragments.",
+        "Regenerated docs/research/evidence/api-probe-latest.json; current evidence contains no query strings or presigned parameters.",
+        "Verified gitleaks dir scan on current tree: no leaks.",
+        "Added .gitleaksignore with the two historical fingerprints and a comment explaining expiry + why history was not rewritten.",
+        "Verified gitleaks git scan across --all commits with .gitleaksignore: no leaks."
+      ],
+      "residualRisk": "Low: expired ephemeral signature remains in private GitHub history until/unless the owner rewrites history; rewriting is not recommended because no active credential is exposed. If the repository is made public, the value is expired and useless."
+    }
+  ],
+  "checks": {
+    "keenableKeyInRepoOrHistory": false,
+    "keenableKeyLocation": "~/.config/opencode/secrets/keenable-api-key, referenced by file template in global ~/.config/opencode/opencode.json; outside repository",
+    "opencodeGlobalConfigPlaintextKeyPresent": false,
+    "ffwcInternalHeaderLiteralInRepoOrHistory": false,
+    "privateFfwcHeaderUsedByProbes": false,
+    "localPersonalPathStringsInRepo": false,
+    "dangerousEvalOrChildProcessInScripts": false,
+    "gitleaksDirCurrentTree": "clean (0 findings) after sanitization and final docs",
+    "gitleaksGitAllHistory": "clean (0 findings) after .gitleaksignore triage of expired SEC-01",
+    "customKeenableRuleAllHistory": "0 matches"
+  },
+  "notes": [
+    "Git commit author name/email (Ali Ahasan <mdmasum399222@gmail.com>) is visible in public Git history by design of Git/GitHub; it is the owner's commit identity, not a leaked credential. Owner may change git config before build week if desired.",
+    "The Keenable API key was provided by the owner in chat and stored only in the local OpenCode secrets file; it is not committed, not in global config plaintext, and not referenced with a literal in the repo.",
+    "Re-run gitleaks after every build-week push and before making the repository public."
+  ]
+}

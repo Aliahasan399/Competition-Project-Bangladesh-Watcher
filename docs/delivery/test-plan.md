@@ -8,7 +8,7 @@
 
 1. Prove that every displayed value comes from a verified source and is labelled with the correct data type, time and freshness.
 2. Prove the main user flows work in real browsers at mobile, tablet and desktop widths.
-3. Prove the app stays honest and usable when a provider fails, the browser is offline, or the BMD CAP feed has no active alerts.
+3. Prove the app stays honest and usable when a provider fails, the browser is offline, or the BMD CAP feed has no active item among its latest five (never rendered as a nationwide all-clear).
 4. Prove the pure rules (time conversion, AQI bands, signal rule, timeline merge, freshness, nearest district) are correct and deterministic.
 5. Provide reproducible evidence for the final report and competition judging.
 
@@ -36,9 +36,13 @@ Deterministic tests never depend on live providers. The live probe is separate a
 | `format:check` | Prettier check |
 | `typecheck` | `tsc --noEmit` (app + server configs) |
 | `test` | Vitest run (unit + contract) |
+| `test:coverage` | Vitest run with V8 coverage (`@vitest/coverage-v8@5.1.2`) |
 | `test:coverage` | Vitest run with V8 coverage summary |
 | `test:e2e` | Playwright test against built preview |
 | `verify:sources` | `node scripts/probe-sources.mjs` |
+| `verify:flood` | `node scripts/probe-flood.mjs` (research/re-verification of rejected GloFAS data) |
+| `check:security` | gitleaks current tree + full git history with default + Keenable/FFWC-header custom rules (redacted) |
+| `check:consistency` | `node scripts/check-consistency.mjs` — checks documented facts against evidence JSON and banned claims |
 | `check:docs` | `node scripts/check-docs.mjs` |
 | `check:geography` | `node scripts/check-geography.mjs` |
 | `build` | Vite production build + typecheck where configured |
@@ -125,26 +129,34 @@ Fixture provenance: real RSS and CAP XML retrieved on 25 Dec 2026, sanitised of 
 
 | ID | Case | Expected |
 |---|---|---|
-| C-01 | Real RSS + 5 CAP XML fixtures | 5 alerts complete; fields, areas, polygons, web URLs, times mapped; all expired; sorted feed order preserved |
-| C-02 | CAP polygon parsing | 142 polygons in first item; pairs swapped lat,lon → lon,lat; rings closed; coordinates finite/in bounds |
+| C-01 | Real RSS + 5 CAP XML fixtures | 5 alerts complete (4 Alert + 1 Update with 2 references); both `en-us` and `bn-bd` info blocks retained per alert; all 5 expired; feed order preserved; `primaryInfoLanguage = 'bn-bd'` |
+| C-02 | CAP polygon parsing | Primary-info polygon counts are 71, 313, 1, 14, 106 (never 142/626 etc. from concatenating language blocks); pairs swapped lat,lon → lon,lat; rings closed; coordinates finite/in bounds; areas/polygons only from primary info (single fallback info only if primary has none) |
 | C-03 | One detail 500/timeout | 4 complete + 1 partial; partial has RSS title/fallback fields, no polygons; warning added |
 | C-04 | RSS 500 / timeout | 502 envelope, `cap_upstream_unavailable`; no stack/body leak |
 | C-05 | RSS oversized (>200 KB) or XML oversized (>600 KB) | Rejected with error/partial; fetch body reading aborts |
 | C-06 | Malformed XML | No crash; item skipped/partial; warning |
-| C-07 | Single vs array XML nodes (`area`, `polygon`, `info`) | Normalised correctly |
+| C-07 | Repeated XML nodes (`info` ×2, `area`, `polygon`, `references`) | Both info blocks parsed; single and repeated nodes normalised; references parsed as sender/identifier/sent triples; polygons not merged across info blocks |
 | C-08 | Hostile XML: script tag, external URL, 50k-char description, control chars | HTML not executed/returned as HTML; URL dropped/replaced with landing page; strings capped and cleaned |
 | C-09 | Polygon cap exceeded | Truncated at 700 polygons/alert or 60k coordinates, warning included |
 | C-10 | Non-GET method | 405 |
 | C-11 | Success headers | `Cache-Control: public, s-maxage=300, stale-while-revalidate=600`, `no-store` on error, `nosniff` |
 | C-12 | Only `cap.bmd.gov.bd` URL allow-list | Foreign `web` or `link` values never returned |
+| C-13 | Bilingual primary selection | `bn-bd` chosen when it has event + headline/description; if Bangla block incomplete, falls back to `en-us`, then first complete info; warning recorded on fallback |
+| C-14 | Empty RSS feed | 200 with `feedItemCount: 0`, `alerts: []`, warning `empty_cap_feed`; client maps to `empty_feed`, never “0 active” |
+| C-15 | Missing/invalid `lastBuildDate` | `sourceUpdatedAt: null` + warning; freshness still from `fetchedAt` |
+| C-16 | Status/scope/msgType normalisation | `Actual/Exercise/Test/Draft/System`, `Public/Restricted/Private`, `Alert/Update/Cancel/Ack/Error` lower-cased/mapped; unknowns → `unknown`, never invented |
+| C-17 | Partial detail | `detailStatus: 'partial'`, `infos: []`, no areas/references, neutral unknown enums, allow-listed/fallback URLs; can never become active |
+| C-18 | RSS `pubDate` is metadata only | RSS pubDate never copied into `effectiveAt/onsetAt/expiresAt` |
+| C-19 | Top-level alert timestamps/`web` URLs | Invalid timestamps become null + warning; non-`cap.bmd.gov.bd` URLs replaced with landing page/omitted |
+| C-20 | Description/instruction text normalisation | Decoded entities, newlines preserved, control chars stripped, caps enforced, never returned as HTML |
 
 ### 4.8 Timeline builder
 
 | ID | Case | Expected |
 |---|---|---|
-| L-01 | CAP temporal status: active, upcoming, expired, missing expiry, invalid expiry | active/upcoming/expired/unknown/expired (invalid treated safely) |
-| L-02 | Real 25 Dec feed (5 expired) | 5 `official_bulletin` items, 0 official active; counts correct |
-| L-03 | Active CAP + expired CAP + regional quake + air signal | Items typed/tagged correctly; CAP in official + weather; quake in earthquake; air in air_quality |
+| L-01 | `classifyCapFeed`: fetchedAt age boundaries, online/offline, fetch failure, empty feed | live (≤6 min), aging (6–20 min), stale (>20 min/offline), error (failed+snapshot), unavailable (failed+no snapshot), empty_feed (0 items); old `lastBuildDate` alone does not make feed stale |
+| L-02 | Real 25 Dec feed (4 Alert + 1 Update, all expired) on live feed | 5 `official_bulletin` items, 0 `active_confirmed`; scoped copy “latest five have no active alert” + nationwide caveat + BMD link; no polygons |
+| L-03 | Active CAP + expired CAP + regional quake + air signal (live feed) | Active CAP = official_alert/confirmed; official bulletin = expired; quake = reported_event; air = monitoring_signal; categories official+weather for CAP only; polygons only for confirmed active |
 | L-04 | Type filter `official` | CAP only; not USGS, not air signal |
 | L-05 | Type filter `weather` | CAP only; not quake/air |
 | L-06 | Type filter `flood` | Empty array; page shows FFWC-specific state |
@@ -152,6 +164,27 @@ Fixture provenance: real RSS and CAP XML retrieved on 25 Dec 2026, sanitised of 
 | L-08 | Quake 499 km vs 501 km; 29 days vs 31 days | Included vs excluded boundaries |
 | L-09 | Same input order shuffled | Deterministic sort (issuedAt desc, id asc) and dedupe |
 | L-10 | Air signal absent | No synthetic item |
+
+### 4.8.1 CAP reliability state tests (`features/alerts/capState.ts`)
+
+| ID | Case | Expected |
+|---|---|---|
+| S-01 | Active Alert, valid effectiveAt ≤ now < expiresAt, live feed, Actual/Public/Alert | `active_confirmed`; counted active; polygons allowed; confirmation `confirmed` |
+| S-02 | Same alert with aging feed | `active_unverified`; NOT in confirmed count; no polygons; unverified warning |
+| S-03 | Same alert with stale, offline, or error+snapshot feed | `active_unverified`; stale/error notice; no polygons; snapshot re-evaluated at render |
+| S-04 | Same alert, unavailable (fetch failed, no snapshot) | Empty resolution; unavailable UI; never “0 active” |
+| S-05 | Future effectiveAt with valid future expiry | `upcoming`; listed, not counted active, no polygons |
+| S-06 | Missing/invalid effectiveAt or expiresAt; expiresAt ≤ effectiveAt | `timing_unknown` data-quality bucket; never active; never emergency-styled/polygons |
+| S-07 | status Exercise/Test/Draft/System or scope Restricted/Private | `non_public`; never active; data-quality warning only |
+| S-08 | msgType Cancel/Ack/Error; cancel itself | `cancelled`/`non_public`; never emergency; referenced in-feed alerts moved to `cancelled` even if their expiry is future |
+| S-09 | Update referencing two earlier in-feed alerts (real 23 Sep item pattern) | Referenced items `superseded`; Update evaluated normally (active only if timing/fresh feed pass) |
+| S-10 | Reference to identifier outside latest five | No crash/effect; documented latest-five limitation; no false cancellation |
+| S-11 | Clock crosses expiresAt while page open | Pure re-resolution on minute/timer tick moves item active→expired (or drops if >30 days); never stays active |
+| S-12 | Snapshot cached while active, then app goes offline/stale | Re-resolved to `active_unverified`, polygons hidden, stale banner + last fetch time; no confirmed count |
+| S-13 | Partial detail alert (no infos) | Never active; excluded from counts/polygons |
+| S-14 | Copy snapshot for zero active healthy live feed | Exact scoped wording + nationwide caveat + BMD CAP link; never “no warnings anywhere”/green all-clear |
+| S-15 | Bilingual display selection | `primaryInfo` uses `bn-bd`; `originalEnglish` populated; polygons/areas from one info block only; language attrs correct |
+
 
 ### 4.9 Geography, distance, nearest district
 
@@ -167,6 +200,11 @@ Fixture provenance: real RSS and CAP XML retrieved on 25 Dec 2026, sanitised of 
 | G-08 | Haversine vs known Dhaka–Chattogram (~216 km) | Within ±1 km |
 | G-09 | Search “Bogura” and “Bogra” | Both return Bogura district |
 | G-10 | Search “ঢাকা” | Returns Dhaka division/district |
+| G-11 | Capitals crosswalk | Capital rows/features matched via `adm*_srcid` ↔ capitals `adm*_pcode`/XLSX key; canonical P-code `BGD...` never directly compared to capitals `BD...`; all 443 matched admin-3 capital points inside geometry |
+| G-12 | Missing/duplicate fallback | Dhaka division, 8 districts, 69 missing + 5 duplicate admin-3 units use `pointOnFeature`; every fallback point passes point-in-polygon and bounds check; `centroidSource = 'point-on-surface'` |
+| G-13 | No naive centroid | No location uses bbox centre or vertex mean; test fixtures include units where those fail (Barishal/Chattogram-type bbox, admin-3 cases) |
+| G-14 | City corporations vs upazilas | 12 names containing City Corporation typed `city_corporation`; remaining 495 typed `upazila` |
+| G-15 | No cross-dataset mixing | Bundled `bd-locations.json` and GeoJSON originate only from COD-AB; geoBoundaries strings/ids absent; attribution mentions COD-AB modification |
 
 ### 4.10 Preferences and snapshots
 
@@ -214,7 +252,7 @@ Fixture provenance: real RSS and CAP XML retrieved on 25 Dec 2026, sanitised of 
 | E2E-08 | Geolocation (denied) | Deny permission | Non-blocking Bangla message, dialog stays usable, manual selection still works |
 | E2E-09 | Map layers | Open `/map`; toggle earthquake layer off/on; click a district | Layer visibility changes; legend matches; district selection updates `?loc=`; reset view works; keyboard list alternative present |
 | E2E-10 | Active CAP rendering | Route CAP to controlled active fixture with polygons | Polygon layer on; red/amber severity legend; active alert count and map polygons reflect fixture; card labels official |
-| E2E-11 | Empty CAP state | Live or controlled expired-only feed | “No active alerts” message, recent bulletins listed as expired, no red alarm, no polygons drawn |
+| E2E-11 | Healthy CAP with zero confirmed active | Live or controlled expired-only feed | Scoped latest-five message, nationwide caveat, BMD CAP link, recent bulletins marked expired, no red alarm, zero polygons; never “no warnings anywhere” or green all-clear |
 | E2E-12 | Alert filters | `/alerts` → click category chips, switch date ranges | URL params update; counts match visible cards; official excludes air signal/quake; flood shows FFWC state; reload keeps filters |
 | E2E-13 | CAP details | Expand an official bulletin | Full description/instruction visible, `lang="en"`, original link opens in new tab with rel noopener; no HTML injection |
 | E2E-14 | Weather page | `/weather` | Current values match API display rules; chart and table toggle contain same row count; forecast/model note visible; 5-day rows; source footer |
@@ -231,6 +269,11 @@ Fixture provenance: real RSS and CAP XML retrieved on 25 Dec 2026, sanitised of 
 | E2E-25 | Reduced motion | Emulate reduced motion; load pages | No stagger/transform/flyTo animation; content complete |
 | E2E-26 | 200% zoom / reflow | Set viewport 640×512 with zoom equivalent or 320 CSS px | No horizontal scrolling of content; primary actions visible |
 | E2E-27 | Live contract smoke (@live) | Load all routes against real providers and real proxy | Real responses render; source times within expected bounds; CAP feed either active or empty-but-healthy; no console errors |
+| E2E-28 | Controlled live active CAP fixture | Route `/api/bmd-cap` to a real-shape bilingual active fixture with fresh `fetchedAt` | Confirmed active item uses Bangla primary, English expandable (`lang="en"`), count scoped latest-five, polygons drawn only while feed live |
+| E2E-29 | CAP aging/stale/error snapshot | Controlled old `fetchedAt`/offline/fetch failure after a cached live fixture | Active item flips to unverified warning, no confirmed count, polygon layer hidden, error/stale notice + BMD link; no fake all-clear |
+| E2E-30 | CAP Update/Cancel chain | Controlled fixture with Update/Cancel referencing an in-feed active alert | Superseded/cancelled item not counted active, no polygons; Update evaluated normally; no duplicate polygons from two language blocks |
+| E2E-31 | No flood discharge UI | Open `/flood` and `/` | No GloFAS/discharge (m³/s) cards or charts; FFWC links present; honest source explanation; no river-level numbers |
+| E2E-32 | Repo/evidence hygiene smoke (`check:security`) | Run after build | gitleaks current tree + full history clean; no `X-Amz-*`, `AWSAccessKeyId`, `Signature=`, Keenable/FFWC header literals in repo/evidence |
 
 Every E2E test fails on any `console.error`, `pageerror`, or unexpected failed request; allowed external failures (for example blocked tile request in offline test) are explicitly whitelisted per test.
 
@@ -238,7 +281,7 @@ Every E2E test fails on any `console.error`, `pageerror`, or unexpected failed r
 
 - Automated: axe-core scan on all 9 routes + 404, in light and dark themes, at 1366×900 and 390×844. Target: 0 violations of impact serious or critical; moderate/minor triaged and recorded.
 - Manual keyboard walk-through per page: skip link, tab order, focus visibility, dialogs, combobox, filters, map controls, chart table toggle, settings controls, reset confirm.
-- Landmarks/headings snapshot check; `html lang="bn"`, English CAP blocks `lang="en"`.
+- Landmarks/headings snapshot check; `html lang="bn"`; CAP Bangla primary blocks marked `lang="bn"`, expandable English blocks `lang="en"`.
 - Touch target audit in mobile project: every interactive element bounding box ≥ 44×44 CSS px (or justified inline link exception per WCAG 2.2 target-size minimum).
 - Contrast: verified palette pairs in design system; axe checks rendered states; spot-check disabled/placeholder/secondary text and alert badges.
 - Screen-reader status checks: role/live regions exist for refresh, offline, save/reset, location change; error alerts have `role="alert"`.
@@ -258,6 +301,8 @@ Every E2E test fails on any `console.error`, `pageerror`, or unexpected failed r
 ## 8. Security and privacy test plan
 
 - `npm audit --omit=dev` (and full audit) reviewed; no unresolved critical/high with reachable impact.
+- Gitleaks 8.30.1: `gitleaks dir` + `gitleaks git --log-opts=--all --redact` with default rules plus custom `keenable-api-key` and `ffwc-internal-header-value` rules; zero findings in current tree; historical expired HDX presigned URL triage documented in `.gitleaksignore`; no Keenable key or FFWC header value anywhere in history.
+- Evidence/scripts never store URL query strings from redirects (`stripUrlQuery`), preventing temporary presigned-URL credentials from entering commits.
 - Grep built client assets for `KEENABLE`, `x-ffwc-internal`, `apiKey`, `Bearer`, secret-shaped strings → none.
 - Confirm `.env`, localStorage snapshot keys and repo history contain no secrets or raw personal location data.
 - Proxy abuse checks: non-GET 405, oversized upstream, huge XML, malformed XML, SSRF impossible (fixed host), no upstream body in errors, timeouts enforced.
@@ -289,6 +334,23 @@ Every E2E test fails on any `console.error`, `pageerror`, or unexpected failed r
 | Lighthouse reports | `docs/delivery/lighthouse/` (HTML/JSON) |
 | Final report | `docs/FINAL-AGENT-REPORT.md` |
 | Live probe at release | refreshed `api-probe-latest.json` committed before final report |
+
+## 12. Audit 02 pre-build checks (executed 25 Dec 2026)
+
+These are research/tooling checks, not app tests; repeat before submission:
+
+| Check | Command | Expected |
+|---|---|---|
+| Main live probe (27 probes) | `node scripts/probe-sources.mjs` | 0 core failures; CAP still 5 items with en+bn info, 0 active among expired |
+| GloFAS flood probe | `node scripts/probe-flood.mjs` | Records cell variability; does not promote GloFAS into app data |
+| FFWC access probes | live `api.ffwc.gov.bd` checks in probe script | Root `{}`/protected 403; no private header sent |
+| Geography audit | `python scripts/audit-geography.py` | 8/64/507; capitals 443 rows = 438 unique + 5 duplicates; missing 1/8/69; all 443 matched points inside geometry; bbox centre outside 2 districts + 16 admin-3 |
+| Docs check | `node scripts/check-docs.mjs` | Local links, fences, placeholder/secret, evidence JSON pass |
+| Consistency check | `node scripts/check-consistency.mjs` | Documented counts/claims match evidence; banned claims absent |
+| Secret scan | `gitleaks dir . ...` + `gitleaks git . --log-opts=--all ...` with custom rules | No leaks in current tree; history clean after documented `.gitleaksignore` triage |
+| Dependency compatibility | `npm view` metadata + official docs (see [dependency-compatibility.md](../architecture/dependency-compatibility.md)) | TS 6.0.3, React Router 8 imports/engine, react-is, workbox peers, Node engine identified |
+
+**Dependency tests for Day 1 (not run pre-build):** `npm install` without `--force`/`--legacy-peer-deps`; `tsc --noEmit` under TS 6 config (`types` explicit, `moduleResolution: bundler`); Vite build; Tailwind Vite plugin; PWA injectManifest build and SW registration across browsers; Playwright browser install.
 
 ## 11. Known limitations of testing
 

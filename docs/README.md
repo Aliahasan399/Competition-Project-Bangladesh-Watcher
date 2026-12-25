@@ -15,7 +15,10 @@ Start with the root [README](../README.md) for the project overview and current 
 | [data-source-audit.md](research/data-source-audit.md) | Provider-by-provider endpoints, cadence, auth, CORS, rate limits, licences, live tests, decisions |
 | [api-test-results.md](research/api-test-results.md) | What the 25 December live probe actually returned, field by field |
 | [api-probe-latest.json](research/evidence/api-probe-latest.json) | Machine-readable evidence from `scripts/probe-sources.mjs` |
-| [technical-risks.md](research/technical-risks.md) | Risk register, provider failure behaviour, security/privacy checklist |
+| [technical-risks.md](research/technical-risks.md) | Risk register (incl. GloFAS, CAP state/expiry, geography crosswalk, dependency and secret-leak risks), provider failure behaviour, security/privacy checklist |
+| [ffwc-access-request-email.md](research/ffwc-access-request-email.md) | FFWC authorised-access research findings + professional draft email (not sent) |
+| [flood-api-probe-latest.json](research/evidence/flood-api-probe-latest.json) | GloFAS/Open-Meteo Flood API live evidence (rejected for MVP) |
+| [geography-audit-latest.json](research/evidence/geography-audit-latest.json) | COD-AB vs geoBoundaries counts, capital crosswalk, missing/duplicate units, centroid failure checks |
 | [ai-research-handoff-prompts.md](research/ai-research-handoff-prompts.md) | Ready prompts for NotebookLM / ChatGPT / Claude / Gemini; none executed or claimed |
 
 ## Architecture
@@ -26,6 +29,7 @@ Start with the root [README](../README.md) for the project overview and current 
 | [data-flow.md](architecture/data-flow.md) | Request paths, location resolution, freshness/caching, timeline assembly, offline state machine, geography pipeline |
 | [api-contracts.md](architecture/api-contracts.md) | TypeScript contracts, raw→normalised mappings, proxy spec, CAP rules, timeline builder, display rules |
 | [design-system.md](architecture/design-system.md) | "Delta Ledger" visual direction, tokens, contrast, typography, components, page wireframes, Bangla copy deck, accessibility |
+| [dependency-compatibility.md](architecture/dependency-compatibility.md) | Audit 02 package/engine/peer review, TypeScript 6 config, React Router v8 imports, Tailwind 4 Vite, PWA Workbox requirements |
 | [implementation-plan.md](architecture/implementation-plan.md) | Locked scope, day-by-day 1–7 January plan, gates, commit policy, cut rules, owner actions |
 
 ## Delivery
@@ -43,9 +47,15 @@ Start with the root [README](../README.md) for the project overview and current 
 
 ```powershell
 node scripts/probe-sources.mjs   # live provider verification; writes docs/research/evidence/api-probe-latest.json
+node scripts/probe-flood.mjs     # GloFAS flood API research probe; writes flood-api-probe-latest.json
+python scripts/audit-geography.py  # COD-AB geography/crosswalk audit; writes geography-audit-latest.json
 node scripts/check-docs.mjs      # Markdown links, fences, placeholder/secret checks, evidence JSON
-node --check scripts/probe-sources.mjs
-node --check scripts/check-docs.mjs
+node scripts/check-consistency.mjs  # documented counts/claims vs evidence, banned overclaims
+gitleaks dir . --config <audit.toml> --redact
+gitleaks git . --config <audit.toml> --log-opts=--all --redact
 ```
 
-Build-week test files (`docs/delivery/test-report.md`, `docs/screenshots/`, Lighthouse reports) will be created when the application exists; they are not claimed now.
+## Audit 02
+
+- [Pre-Build Audit 02 report](PRE-BUILD-AUDIT-02.md) — new research, live tests, security/geography/dependency audits, corrected scoring, commits and owner actions.
+- [Final pre-build agent report (with Audit 02 updates)](FINAL-AGENT-REPORT.md).

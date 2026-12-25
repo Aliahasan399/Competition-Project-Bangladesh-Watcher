@@ -115,7 +115,7 @@ sequenceDiagram
             F->>C: GET cap/<uuid>.xml (≤ 600 KB, 6 s)
             C-->>F: CAP 1.2 XML
         end
-        F->>F: Parse fields, whitelist URLs, cap text lengths
+        F->>F: Parse both info blocks (bn/en), msgType/references, URLs, caps
         F-->>CDN: 200 CapResponse JSON + s-maxage=300, SWR=600
         CDN-->>B: 200 JSON
     end
@@ -124,14 +124,18 @@ sequenceDiagram
 
 - Browser calls only the same-origin `/api/bmd-cap`. It never attempts a direct cross-origin call to `cap.bmd.gov.bd`.
 - The proxy is stateless. Cache is the CDN's HTTP cache, not an in-memory function cache.
-- The proxy returns timestamps only; the client derives `active | upcoming | expired | unknown` at render time so cached responses cannot freeze status.
+- The proxy parses every `<info>` block. Observed BMD items carry two identical-geometry blocks (`en-us`, `bn-bd`); the client picks `primaryInfo` preferring `bn-bd` and keeps the English block for optional expansion. Never concatenate areas/polygons from both language blocks.
+- The proxy returns raw CAP semantics (status, msgType, scope, references, info[], timestamps) and never returns a frozen “active” flag. A pure `resolveCapAlerts(alerts, now, feedState)` runs at render time (and when the clock crosses an effective/expiry boundary) to produce `active_confirmed`, `active_unverified`, `upcoming`, `expired`, `superseded`, `cancelled`, `non_public`, `timing_unknown` buckets. Normative rules: [data-source-audit.md](../research/data-source-audit.md) section 2.5.
 - Service worker bypasses `/api/bmd-cap` completely (`NetworkOnly`); no alert response is stored by the PWA cache.
-- Browser React Query key `['bmd-cap']`; `sourceUpdatedAt = feed lastBuildDate`; freshness uses `fetchedAt` (see section 4).
+- Browser React Query key `['bmd-cap']`; `sourceUpdatedAt = feed lastBuildDate`; freshness uses `fetchedAt` (see section 4). `lastBuildDate` being old is normal event-driven behaviour, not staleness.
+- **Active confirmation:** an item counts as active and draws polygons only when `feedState = live` (fetch succeeded, freshness fresh ≤ 6 min, online), `status = Actual`, `scope = Public`, `msgType` is `Alert` or `Update`, it is not superseded/cancelled by a later message in the feed, `effectiveAt` is valid and `<= now`, and `expiresAt` is valid and `> now`. If the feed is aging/stale/offline/error, temporally active items are `active_unverified`: warning shown, no confirmed count, no map polygons. Missing/invalid timing is never active.
+- **Latest-five scope:** zero active items among the five feed entries is never proof that no warnings exist nationwide. The state is `no_active_in_feed`: “BMD CAP ফিডের সর্বশেষ ৫টি আইটেমের মধ্যে সক্রিয় সতর্কতা পাওয়া যায়নি” + scope caveat + link to the full BMD CAP page. Fetch error + no snapshot = `unavailable`; empty parsed feed = `empty_feed` anomaly, not “0 active”.
 
 ### 3.5 FFWC source page
 
 - No runtime request. Static `SourceDescriptor` explains the provider, why structured data is unavailable, and links to `ffwc.gov.bd/app`, the legacy portal and public bulletin PDF.
 - The Flood & River page may display recent BMD CAP rain bulletins from the CAP query as “related official weather bulletins”, clearly separated from river data.
+- **GloFAS / Open-Meteo Flood API is not fetched anywhere.** Audit 02 found wrong/tiny-cell selection at 6 of 8 COD-AB representative points, orders-of-magnitude local variation and modeled discharge only (m³/s, not water level or danger threshold). No flood-discharge adapter or chart exists in the MVP.
 
 ## 4. Freshness, caching and refresh policy
 
@@ -162,7 +166,7 @@ function getFreshness(input: {
 | Weather | 10 min | 15 min | 20 min | 60 min | 24 h | `current.time` (model current) |
 | Air quality | 15 min | 30 min | 30 min | 120 min | 24 h | `current.time` (CAMS current) |
 | USGS earthquakes | 5 min | 5 min | 6 min | 20 min | 2 h | `metadata.generated` |
-| BMD CAP (via proxy) | 5 min | 5 min | 6 min | 20 min | 2 h | RSS `lastBuildDate` + each CAP `sent/effective/expires` |
+| BMD CAP (via proxy) | 5 min | 5 min | 6 min | 20 min | 2 h | RSS `lastBuildDate` + each CAP `sent/effective/expires`; active count/polygons require `fresh` feed |
 | Geography | ∞ | none | n/a (static, versioned) | n/a | n/a | Dataset build date in footer |
 
 - `fetchedAt` is always our clock at the moment the HTTP response is accepted. `sourceUpdatedAt` is always the provider's timestamp. Both are shown in the provenance footer (source time primary, fetch time secondary).
@@ -195,17 +199,20 @@ flowchart LR
 
 | Source | Item type | Category tags | Official severity | Status | Counts as warning? |
 |---|---|---|---|---|---|
-| BMD CAP active/upcoming | `official_alert` | `official`, `weather` | CAP `severity` (Minor/Moderate/Severe/Extreme/Unknown) | `active` if effective ≤ now < expires; `upcoming` if effective > now; `unknown` if expires missing | Yes — official authority |
+| BMD CAP `active_confirmed` (fresh feed) | `official_alert` | `official`, `weather` | CAP `severity` (Minor/Moderate/Severe/Extreme/Unknown) | `active` | Yes — official authority |
+| BMD CAP `active_unverified` (aging/stale/offline/error feed) | `official_alert` (unverified) | `official`, `weather` | CAP `severity` kept | `active` but flagged unverified | No — warning shown, no polygons, not counted confirmed |
+| BMD CAP `upcoming` | `official_alert` | `official`, `weather` | CAP `severity` | `upcoming` (valid future effectiveAt/expiresAt) | No — starts later |
 | BMD CAP expired (within 30 days) | `official_bulletin` | `official`, `weather` | CAP `severity` (kept) | `expired` | No — shown as recent bulletin |
 | USGS regional event (within 500 km, last 30 days) | `reported_event` | `earthquake` | `null` (USGS `alert` PAGER level kept separately as `usgsAlertLevel`) | `reported` | No — reported event |
 | Modeled US AQI ≥ 151 now or in next 24 h | `monitoring_signal` | `air_quality` | `null` | `active` (valid for 24 h window) | No — explicitly labeled model signal |
 | No flood/river items | — | `flood` filter | — | — | Filter shows honest empty state with FFWC link |
 
-- Expired CAP items are never drawn on the map. They appear in the timeline only if the selected date range includes them, with a neutral “মেয়াদোত্তীর্ণ বুলেটিন” treatment, not a red alarm.
+- `superseded`, `cancelled`, `non_public`, `ack/error`, and `timing_unknown` items never count as active and never draw polygons; cancelled/superseded items may appear only as neutral replaced/cancelled bulletins, and timing-unknown items only as data-quality notes. Expired CAP items are never drawn on the map. They appear in the timeline only if the selected date range includes them, with a neutral “মেয়াদোত্তীর্ণ বুলেটিন” treatment, not a red alarm.
 - Deduplication key: `${providerId}:${sourceId}` (CAP identifier UUID, USGS event id, synthetic air signal id `open-meteo-air:air-signal:<locationId>:<windowStart>`).
 - Date filters: `24h`, `7d`, `30d`, `all` applied to `issuedAt` (CAP `sent`, USGS `time`, AQ window start). CAP expired bulletins older than 30 days are dropped from the feed before mapping.
 - Category filters are union-friendly: an official rain warning appears under both “All” and “Official” and “Weather”; it does not appear under “Flood”.
 - If `selectedLocation` is outside Bangladesh (not possible through the picker), timeline quake radius still applies unchanged.
+- **No-all-clear rule:** when CAP is healthy but has no confirmed active items, the timeline/official filter shows the scoped latest-five caveat and a link to the BMD CAP page; it never says warnings do not exist nationwide. The flood filter shows an FFWC source-panel empty state, not a generic “no results”.
 
 ### Situation summary
 
@@ -213,7 +220,7 @@ The Dashboard “আজকের সারসংক্ষেপ” sentence is c
 
 1. Weather: “{location} এখন {temp}°সে, {condition}” or “আবহাওয়ার তথ্য এখন পাওয়া যাচ্ছে না”.
 2. Air: “মডেল অনুযায়ী বাতাসের মান {band} (US AQI {value})” or unavailable.
-3. Official alerts: “{n}টি সক্রিয় BMD সতর্কতা” / “BMD-তে সক্রিয় সতর্কতা নেই” / “BMD সতর্কতা এখন পাওয়া যাচ্ছে না”.
+3. Official alerts: if confirmed active items > 0: “{n}টি সক্রিয় BMD সতর্কতা (CAP ফিডের সর্বশেষ ৫টির মধ্যে)”; if healthy with none: “BMD CAP ফিডের সর্বশেষ ৫টির মধ্যে সক্রিয় সতর্কতা নেই — পুরো দেশে সতর্কতা নেই এমন নিশ্চয়তা নয়”; if aging/stale/offline: “CAP ফিডের সর্বশেষ সফল যাচাই অনুযায়ী সক্রিয় থাকতে পারে, তবে এখন যাচাইকৃত নয়”; if unavailable: “BMD CAP সতর্কতা এখন পাওয়া যাচ্ছে না”.
 4. Earthquakes: “নিকটতম সাম্প্রতিক ভূমিকম্প {place}, M{mag}, {distance} কিমি দূরে” or “গত ৩০ দিনে ৫০০ কিমি মধ্যে উল্লেখযোগ্য ভূমিকম্প নেই” or unavailable.
 5. Flood: never included as a live claim; a link chip says “নদীর তথ্য: FFWC-তে দেখুন”.
 
@@ -268,21 +275,27 @@ interface PreferencesV1 {
 
 ```mermaid
 flowchart LR
-    SRC["COD-AB GeoJSON zip + XLSX + HDX metadata"] --> DL["scripts/prepare-geography.mjs"]
-    DL --> PARSE["Parse ADM1/ADM2/ADM3 + P-codes + parents"]
-    PARSE --> SIMP["Simplify district geometry (documented tolerance)"]
-    PARSE --> CENT["Centroids: capitals table when present, else polygon centroid"]
-    SIMP --> FILES["src/data/bd-divisions.geojson, bd-districts.geojson"]
-    CENT --> LOCS["src/data/bd-locations.json"]
-    CUR["Reviewed Bangla names + search aliases"] --> LOCS
-    FILES --> META["geography-meta.json: licence, source, build date, checksums"]
+    SRC["COD-AB GeoJSON zip + XLSX + HDX metadata"] --> DL["scripts/prepare-geography.mjs (COD-AB only)"]
+    DL --> PARSE["Parse ADM1/ADM2/ADM3 canonical P-codes + parents"]
+    PARSE --> SIMP["Simplify COD-AB boundaries directly (documented tolerance)"]
+    PARSE --> CAP["Match capitals via adm*_srcid"]
+    CAP --> PICK{"Exactly one valid capital row for unit?"}
+    PICK -- "yes, point-in-polygon passes" --> USE["Use capital point"]
+    PICK -- "no (Dhaka division; 8 districts; 69 missing + 5 duplicate admin-3)" --> POS["Point-on-surface inside polygon + point-in-polygon check"]
+    USE --> LOCS["src/data/bd-locations.json"]
+    POS --> LOCS
+    SIMP --> FILES["src/data/bd-districts.geojson, bd-divisions.geojson"]
+    CUR["Reviewed Bangla names + search aliases (8 divisions, 64 districts)"] --> LOCS
+    FILES --> META["geography-meta.json: licence, source, build date, checksums, tolerance, modifications"]
     LOCS --> META
-    META --> TEST["scripts/check-geography.mjs: counts, bbox, sample ids"]
+    META --> TEST["check:geography + geography audit assertions"]
 ```
 
-- The raw 25 MB archive is not committed. The preparation script downloads, verifies, generates derived files and writes checksums; generated files are committed for deterministic builds.
-- `check-geography.mjs` asserts: 8 divisions; 64 districts; 507 admin-3 (495 upazila + 12 city corporation); every district has a parent division and valid centroid inside 20.4–26.8°N, 87.8–92.8°E; all P-codes unique; Dhaka/Chattogram/Rangpur/Sylhet/Barishal/Khulna/Mymensingh/Rajshahi present; district GeoJSON feature count = 64 and size under budget.
-- Admin-3 display names for 12 city corporations are labelled correctly, not called upazilas.
+- **Only OCHA COD-AB is used** (HDX `cod-ab-bgd`; CC BY-IGO). Raw archives (GeoJSON zip 25.1 MB, XLSX 137 KB) are not committed; the preparation script downloads pinned URLs, verifies checksums, generates derived files and keeps raw data out of Git. geoBoundaries is **not** mixed into the hierarchy or geometry.
+- **Canonical ids** come from `bgd_admin1/2/3.geojson`: `adm1_pcode`, `adm2_pcode`, `adm3_pcode` (`BGD.001...`). Parent checks use parent P-codes. Capitals crosswalk uses `adm*_srcid` from geometry features matched to capitals `adm*_pcode`/XLSX keys (e.g. `BD10040009`), because COD-AB's capitals layer mislabels source IDs as `adm*_pcode`.
+- **Representative points:** unique validated capital point if one exists and point-in-polygon passes (all 443 matched capitals pass); otherwise a guaranteed point-on-surface (Turf `pointOnFeature`) verified inside the canonical geometry. Never bbox centre or vertex mean (they fail for 2 + 16 and 1 + 12 units respectively). Store `centroidSource: 'cod-ab-capitals' | 'point-on-surface'`.
+- **Checks (`check:geography` + build audit):** 8 divisions, 64 districts, 507 admin-3 (495 upazila + 12 city corporations); canonical P-codes unique; every parent resolves; attributes and representative points within Bangladesh bounds and inside their own polygon; all capital/fallback points present; district GeoJSON feature count = 64 and size within budget; attribution includes modification note. Pre-build evidence: [geography-audit-latest.json](../research/evidence/geography-audit-latest.json), produced by `python scripts/audit-geography.py`.
+- Admin-3 display names for 12 city corporations are labelled correctly, not called upazilas. Admin-3 Bangla names stay English unless reviewed.
 
 ## 9. Error classification and display
 

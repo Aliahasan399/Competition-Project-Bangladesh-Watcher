@@ -57,7 +57,7 @@ async function request(url, options = {}) {
     return {
       ok: response.ok,
       status: response.status,
-      finalUrl: response.url,
+      finalUrl: stripUrlQuery(response.url),
       elapsedMs: Math.round(performance.now() - started),
       bytes: Buffer.byteLength(text, 'utf8'),
       contentType: response.headers.get('content-type'),
@@ -70,7 +70,7 @@ async function request(url, options = {}) {
     return {
       ok: false,
       status: null,
-      finalUrl: url,
+      finalUrl: stripUrlQuery(url),
       elapsedMs: Math.round(performance.now() - started),
       bytes: 0,
       error: error instanceof Error ? error.message : String(error),
@@ -82,6 +82,17 @@ async function request(url, options = {}) {
 function compactProbe(id, provider, result, extra = {}) {
   const { text, ...meta } = result;
   return { id, provider, ...meta, ...extra };
+}
+
+// Never persist query strings from redirect targets: object stores such as HDX
+// may return short-lived presigned URLs with credentials in the query string.
+function stripUrlQuery(value) {
+  try {
+    const url = new URL(value);
+    return `${url.origin}${url.pathname}`;
+  } catch {
+    return typeof value === 'string' ? value.split('?')[0].split('#')[0] : value;
+  }
 }
 
 function parseJson(text) {
@@ -350,9 +361,32 @@ async function probeBmdCap() {
     if (!item.link) continue;
     const cap = await request(item.link);
     const xml = cap.text;
-    const expires = tag(xml, 'expires');
-    const areas = tags(xml, 'areaDesc');
-    const polygons = [...xml.matchAll(/<cap:polygon>/gi)].length;
+    const infoBlocks = [...xml.matchAll(/<cap:info>([\s\S]*?)<\/cap:info>/gi)].map((match) => match[1]);
+    const parsedInfos = infoBlocks.map((block) => ({
+      language: tag(block, 'language'),
+      event: tag(block, 'event'),
+      headline: tag(block, 'headline'),
+      descriptionPresent: Boolean(tag(block, 'description')),
+      instructionPresent: Boolean(tag(block, 'instruction')),
+      severity: tag(block, 'severity'),
+      urgency: tag(block, 'urgency'),
+      certainty: tag(block, 'certainty'),
+      effective: tag(block, 'effective'),
+      onset: tag(block, 'onset'),
+      expires: tag(block, 'expires'),
+      areaCount: tags(block, 'areaDesc').length,
+      polygonCount: [...block.matchAll(/<cap:polygon>/gi)].length,
+    }));
+    const englishInfo = parsedInfos.find((info) => /^en/i.test(info.language ?? '')) ?? parsedInfos[0] ?? null;
+    const banglaInfo = parsedInfos.find((info) => /^bn/i.test(info.language ?? '')) ?? null;
+    const firstBlock = infoBlocks[0] ?? '';
+    const expires = englishInfo?.expires ?? tag(xml, 'expires');
+    const areas = tags(firstBlock, 'areaDesc');
+    const polygons = [...firstBlock.matchAll(/<cap:polygon>/gi)].length;
+    const referencesRaw = tag(xml, 'references');
+    const references = referencesRaw
+      ? [...referencesRaw.matchAll(/([^,\s]+),([^,\s]+),([^\s]+)/g)].map((match) => ({ sender: match[1], identifier: match[2], sent: match[3] }))
+      : [];
     capDetails.push({
       title: item.title,
       pubDate: item.pubDate,
@@ -367,27 +401,47 @@ async function probeBmdCap() {
       status: tag(xml, 'status'),
       msgType: tag(xml, 'msgType'),
       scope: tag(xml, 'scope'),
-      event: tag(xml, 'event'),
-      severity: tag(xml, 'severity'),
-      urgency: tag(xml, 'urgency'),
-      certainty: tag(xml, 'certainty'),
-      effective: tag(xml, 'effective'),
-      onset: tag(xml, 'onset'),
+      references,
+      infoCount: parsedInfos.length,
+      languages: parsedInfos.map((info) => info.language),
+      infoBlocks: parsedInfos,
+      event: englishInfo?.event ?? tag(xml, 'event'),
+      banglaEvent: banglaInfo?.event ?? null,
+      banglaHeadlinePresent: Boolean(banglaInfo?.headline),
+      banglaDescriptionPresent: Boolean(banglaInfo?.descriptionPresent),
+      banglaInstructionPresent: Boolean(banglaInfo?.instructionPresent),
+      severity: englishInfo?.severity ?? tag(xml, 'severity'),
+      urgency: englishInfo?.urgency ?? tag(xml, 'urgency'),
+      certainty: englishInfo?.certainty ?? tag(xml, 'certainty'),
+      effective: englishInfo?.effective ?? tag(xml, 'effective'),
+      onset: englishInfo?.onset ?? tag(xml, 'onset'),
       expires,
       expiredAtProbeTime: expires ? Date.parse(expires) < Date.now() : null,
-      headline: tag(xml, 'headline'),
+      headline: englishInfo?.headline ?? tag(xml, 'headline'),
       web: tag(xml, 'web'),
       areas,
       polygonCount: polygons,
     });
   }
 
+  const msgTypeCounts = capDetails.reduce((counts, item) => {
+    const key = (item.msgType ?? 'unknown').toLowerCase();
+    counts[key] = (counts[key] ?? 0) + 1;
+    return counts;
+  }, {});
+  const languageSets = capDetails.map((item) => (item.languages ?? []).join('+'));
   const extracted = {
     channelTitle: rssTag(rss.text, 'title'),
     copyright: rssTag(rss.text, 'copyright'),
     lastBuildDate: rssTag(rss.text, 'lastBuildDate'),
     itemCount: items.length,
     activeCountAtProbe: capDetails.filter((item) => item.expiredAtProbeTime === false).length,
+    msgTypeCounts,
+    referenceCount: capDetails.reduce((total, item) => total + item.references.length, 0),
+    languageSets,
+    anyBanglaInfo: capDetails.some((item) => item.banglaHeadlinePresent || item.banglaDescriptionPresent),
+    staleFeedNote:
+      'lastBuildDate is the last publication time, not fetch time. A feed with 0 active items only covers the latest 5 items; it is not proof that no warnings exist anywhere in Bangladesh.',
     items: capDetails,
   };
   return {

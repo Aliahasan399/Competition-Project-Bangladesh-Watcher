@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "generatedAtUtc": "2026-12-25T07:39:47.085134Z",
+  "generatedAtDhaka": "2026-12-25T13:39:47+06:00",
+  "method": "COD-AB XLSX + GeoJSON zip parsed with Python stdlib; point-in-polygon checks run on full-resolution geometries; cached files may be passed via --xlsx/--zip.",
+  "hdxMetadata": {
+    "title": "Bangladesh - Subnational Administrative Boundaries",
+    "name": "cod-ab-bgd",
+    "license_title": "Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)",
+    "license_id": "cc-by-igo",
+    "last_modified": "2026-12-18T13:46:00.738942",
+    "dataset_date": "[2023-05-21T00:00:00 TO 2025-06-01T23:59:59]",
+    "notes": "Bangladesh administrative level 0-3 boundaries (COD-AB) dataset version 01.  \n  \nThis dataset is structured into 3 levels:  \n- Admin 1: 8 Division  \n- Admin 2: 64 District  \n- Admin 3: 507 Upazila  \n  \n  \nNote: The normal administrative level 3 feature type(s) are Upazila (495 features) and City Corporation (12 units).  \n  \n  \nDates associated with this dataset:  \n- 01 June 2025: dataset reviewed for accuracy and completeness  \n- 21 May 2023: valid for use by the humanitarian community  \n- 01 June 2025: last edit to the dataset before publishing  \n- 01 January 2010: boundaries created by the source  \n  \nContributed by [OCHA Regional Office for Asia and the Pacific (ROAP)](https://data.humdata.org/organization/ocha-roap).  \n  \nPart of the dataset: [Global Subnational Administrative Boundaries](https://data.humdata.org/dataset/cod-ab-global)"
+  },
+  "files": {
+    "bgd_adminlines.geojson": 19957530,
+    "bgd_adminpoints.geojson": 138621,
+    "bgd_admin3.geojson": 37685242,
+    "bgd_admin2.geojson": 13139345,
+    "bgd_admin0.geojson": 1536236,
+    "bgd_admincapitals.geojson": 391101,
+    "bgd_admin1.geojson": 3564525
+  },
+  "xlsx": {
+    "admin0Rows": 1,
+    "admin1Rows": 8,
+    "admin2Rows": 64,
+    "admin3Rows": 507,
+    "capitalRowsByLevel": {
+      "0": 1,
+      "1": 7,
+      "2": 56,
+      "3": 443
+    },
+    "capitalDuplicateKeysByLevel": {
+      "3": {
+        "BD20150033": {
+          "name": "Fatikchhari",
+          "rows": 2
+        },
+        "BD30330030": {
+          "name": "Gazipur Sadar",
+          "rows": 2
+        },
+        "BD30930047": {
+          "name": "Kalihati",
+          "rows": 2
+        },
+        "BD40470040": {
+          "name": "Dighalia",
+          "rows": 2
+        },
+        "BD50760016": {
+          "name": "Bera",
+          "rows": 2
+        }
+      }
+    }
+  },
+  "geojson": {
+    "fileCounts": {
+      "bgd_admin1.geojson": 8,
+      "bgd_admin2.geojson": 64,
+      "bgd_admin3.geojson": 507,
+      "bgd_admincapitals.geojson": 507,
+      "bgd_adminpoints.geojson": 580
+    },
+    "levels": {
+      "1": {
+        "featureCount": 8,
+        "crs": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "geometryTypes": [
+          "MultiPolygon"
+        ],
+        "canonicalPcodeUniqueAndValid": true,
+        "parentPcodesResolve": true,
+        "bbox": [
+          88.008589,
+          20.585249,
+          92.680664,
+          26.634243
+        ],
+        "allCoordinatesInsideBangladeshBounds": true
+      },
+      "2": {
+        "featureCount": 64,
+        "crs": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "geometryTypes": [
+          "MultiPolygon"
+        ],
+        "canonicalPcodeUniqueAndValid": true,
+        "parentPcodesResolve": true,
+        "bbox": [
+          88.008589,
+          20.585249,
+          92.680664,
+          26.634243
+        ],
+        "allCoordinatesInsideBangladeshBounds": true
+      },
+      "3": {
+        "featureCount": 507,
+        "crs": "urn:ogc:def:crs:OGC:1.3:CRS84",
+        "geometryTypes": [
+          "MultiPolygon"
+        ],
+        "canonicalPcodeUniqueAndValid": true,
+        "parentPcodesResolve": true,
+        "bbox": [
+          88.008589,
+          20.585249,
+          92.680664,
+          26.634243
+        ],
+        "allCoordinatesInsideBangladeshBounds": true,
+        "cityCorporationNames": [
+          "Barishal City Corporation",
+          "Chattogram City Corporation",
+          "Cumilla City Corporation",
+          "Dhaka South City Corporation",
+          "Dhaka North City Corporation",
+          "Gazipur City Corporation",
+          "Narayanganj City Corporation",
+          "Khulna City Corporation",
+          "Mymensingh City Corporation",
+          "Rajshahi City Corporation",
+          "Rangpur City Corporation",
+          "Sylhet City Corporation"
+        ],
+        "cityCorporationCount": 12,
+        "otherAdmin3Count": 495
+      }
+    },
+    "capitalsLevelCounts": {
+      "0": 1,
+      "1": 7,
+      "2": 56,
+      "3": 443
+    }
+  },
+  "crosswalk": {
+    "1": {
+      "features": 8,
+      "capitalRows": 7,
+      "uniqueCapitalSrcKeys": 7,
+      "matchedCapitalRows": 7,
+      "capitalPointsInsideGeometry": 7,
+      "capitalPointsOutsideGeometry": 0,
+      "outsideExamples": [],
+      "unmatchedCapitalKeys": [],
+      "duplicateCapitalKeys": {},
+      "missingUnitsCount": 1,
+      "missingUnits": [
+        {
+          "name": "Dhaka",
+          "pcode": "BGD.003"
+        }
+      ],
+      "bboxCenterOutsideGeometryCount": null,
+      "vertexMeanOutsideGeometryCount": null
+    },
+    "2": {
+      "features": 64,
+      "capitalRows": 56,
+      "uniqueCapitalSrcKeys": 56,
+      "matchedCapitalRows": 56,
+      "capitalPointsInsideGeometry": 56,
+      "capitalPointsOutsideGeometry": 0,
+      "outsideExamples": [],
+      "unmatchedCapitalKeys": [],
+      "duplicateCapitalKeys": {},
+      "missingUnitsCount": 8,
+      "missingUnits": [
+        {
+          "name": "Barishal",
+          "pcode": "BGD.001.002"
+        },
+        {
+          "name": "Chattogram",
+          "pcode": "BGD.002.004"
+        },
+        {
+          "name": "Dhaka",
+          "pcode": "BGD.003.001"
+        },
+        {
+          "name": "Khulna",
+          "pcode": "BGD.004.005"
+        },
+        {
+          "name": "Mymensingh",
+          "pcode": "BGD.005.002"
+        },
+        {
+          "name": "Rajshahi",
+          "pcode": "BGD.006.007"
+        },
+        {
+          "name": "Rangpur",
+          "pcode": "BGD.007.007"
+        },
+        {
+          "name": "Sylhet",
+          "pcode": "BGD.008.004"
+        }
+      ],
+      "bboxCenterOutsideGeometryCount": 2,
+      "vertexMeanOutsideGeometryCount": 1
+    },
+    "3": {
+      "features": 507,
+      "capitalRows": 443,
+      "uniqueCapitalSrcKeys": 438,
+      "matchedCapitalRows": 443,
+      "capitalPointsInsideGeometry": 443,
+      "capitalPointsOutsideGeometry": 0,
+      "outsideExamples": [],
+      "unmatchedCapitalKeys": [],
+      "duplicateCapitalKeys": {
+        "BD20150033": 2,
+        "BD30330030": 2,
+        "BD30930047": 2,
+        "BD40470040": 2,
+        "BD50760016": 2
+      },
+      "missingUnitsCount": 69,
+      "missingUnits": [
+        "Barguna Sadar",
+        "Barishal City Corporation",
+        "Bhola Sadar",
+        "Jhalokathi Sadar",
+        "Patuakhali Sadar",
+        "Pirojpur Sadar",
+        "Bandarban Sadar",
+        "Bijoynagar",
+        "Brahmanbaria Sadar",
+        "Chandpur Sadar",
+        "Karnaphuli",
+        "Chattogram City Corporation",
+        "Cumilla City Corporation",
+        "Coxs Bazar Sadar",
+        "Feni Sadar",
+        "Khagrachhari Sadar",
+        "Lakshmipur Sadar",
+        "Noakhali Sadar",
+        "Rangamati Sadar",
+        "Dhaka South City Corporation",
+        "Faridpur Sadar",
+        "Gazipur City Corporation",
+        "Gopalganj Sadar",
+        "Kishoreganj Sadar",
+        "Dasar",
+        "Madaripur Sadar",
+        "Manikganj Sadar",
+        "Munshiganj Sadar",
+        "Narayanganj City Corporation",
+        "Rajbari Sadar",
+        "Shariatpur Sadar",
+        "Tangail Sadar",
+        "Bagerhat Sadar",
+        "Chuadanga Sadar",
+        "Jashore Sadar",
+        "Jhenaidah Sadar",
+        "Khulna City Corporation",
+        "Magura Sadar",
+        "Meherpur Sadar",
+        "Narail Sadar",
+        "Satkhira Sadar",
+        "Jamalpur Sadar",
+        "Mymensingh Sadar",
+        "Mymensingh City Corporation",
+        "Netrakona Sadar",
+        "Sherpur Sadar",
+        "Bogura Sadar",
+        "Joypurhat Sadar",
+        "Khetlal",
+        "Naogaon Sadar",
+        "Natore Sadar",
+        "Chapainawabganj Sadar",
+        "Pabna Sadar",
+        "Rajshahi City Corporation",
+        "Kamarkhanda",
+        "Sirajganj Sadar",
+        "Dinajpur Sadar",
+        "Gaibandha Sadar",
+        "Rajibpur",
+        "Kurigram Sadar",
+        "Lalmonirhat Sadar",
+        "Nilphamari Sadar",
+        "Panchagarh Sadar",
+        "Rangpur City Corporation",
+        "Thakurgaon Sadar",
+        "Habiganj Sadar",
+        "Moulvibazar Sadar",
+        "Sunamganj Sadar",
+        "Sylhet City Corporation"
+      ],
+      "bboxCenterOutsideGeometryCount": 16,
+      "vertexMeanOutsideGeometryCount": 12
+    }
+  },
+  "decisions": {
+    "authoritativeDataset": "OCHA COD-AB Bangladesh (HDX cod-ab-bgd)",
+    "geoBoundariesRole": "Reference/comparison only; not mixed into the primary hierarchy because it lacks COD P-codes and parent relationships and uses 544 ADM3 units versus 507 in COD-AB.",
+    "primaryKey": "COD-AB canonical P-code fields from bgd_admin1/2/3.geojson (adm1_pcode, adm2_pcode, adm3_pcode).",
+    "capitalsCrosswalk": "Match capital rows/geometries by source-id fields (adm1_srcid, adm2_srcid, adm3_srcid), because the capitals layer labels source IDs as adm*_pcode (for example BD10040009 instead of BGD.001.001.001).",
+    "representativePointRule": "Use a capital point only when exactly one valid row exists for the unit and the point falls inside the canonical geometry. If zero or duplicate capital rows exist (1 division, 8 districts, 69 missing + 5 duplicated admin-3 units), compute a point guaranteed inside the polygon with a point-on-surface algorithm (for example Turf pointOnFeature) and verify it with point-in-polygon. Never use a bounding-box centre or vertex mean: 2/64 district and 16/507 admin-3 bbox centres fall outside geometry, and vertex means fail for 1/64 and 12/507.",
+    "attribution": "Administrative boundaries and capitals: OCHA ROAP / Bangladesh Bureau of Statistics (BBS), COD-AB Bangladesh v01 (reviewed 1 June 2025), CC BY-IGO; modifications (simplification, representative points, Bangla names) must be noted.",
+    "admin3Note": "507 admin-3 units = 495 upazilas + 12 city corporations (names containing 'City Corporation'); display type city_corporation separately."
+  }
+}

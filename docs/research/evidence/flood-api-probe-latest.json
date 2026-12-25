@@ -1,0 +1,2123 @@
+{
+  "schemaVersion": 1,
+  "generatedAtUtc": "2026-12-25T07:11:41.835Z",
+  "generatedAtDhaka": "2026-12-25T13:11:41+06:00",
+  "documented": {
+    "docsUrl": "https://open-meteo.com/en/docs/flood-api",
+    "licenceUrl": "https://open-meteo.com/en/licence",
+    "model": "GloFAS v4 via Open-Meteo Global Flood API",
+    "variableUnit": "river_discharge = m³/s (modeled daily river discharge, not water level)",
+    "documentedSpatialResolution": "0.05° (~5 km), daily",
+    "documentedForecastLengths": "GloFAS v4 forecast 30 days, seasonal 7 months; API forecast_days default 92, documented max 210; historical from 1984 per docs",
+    "timezoneWarning": "Docs advise timezone=GMT to preserve original model dates; positive offsets select previous UTC day value.",
+    "cellSelectionWarning": "Docs: at 5 km resolution the closest river might not be selected correctly; varying coordinates by 0.1° can help.",
+    "licence": "Open-Meteo API data CC BY 4.0; free API non-commercial only (10k/day, 5k/hour, 600/min); commercial requires paid plan; GloFAS/Copernicus attribution required"
+  },
+  "method": "Requests sent with Origin header; no API key; timezone=GMT except the timezone comparison test; administrative points are COD-AB bgd_admincapitals coordinates.",
+  "points": [
+    {
+      "id": "goalanda",
+      "nameEn": "Goalanda",
+      "district": "Rajbari",
+      "riverContext": "Padma / Jamuna confluence (Goalundo Ghat)",
+      "pcode": "BGD.003.011.002",
+      "lat": 23.7200316,
+      "lon": 89.7589328,
+      "base": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?daily=river_discharge&timezone=GMT&forecast_days=10&latitude=23.7200316&longitude=89.7589328",
+        "status": 200,
+        "ok": true,
+        "elapsedMs": 844,
+        "bytes": 447,
+        "cors": "*",
+        "error": null,
+        "summary": {
+          "gridLatitude": 23.725006,
+          "gridLongitude": 89.775024,
+          "timezone": "GMT",
+          "utcOffsetSeconds": 0,
+          "days": 10,
+          "range": [
+            "2026-12-25",
+            "2027-01-03"
+          ],
+          "first": 0.07,
+          "last": 0,
+          "count": 10,
+          "nonNull": 10,
+          "nulls": 0,
+          "min": 0,
+          "max": 0.07,
+          "mean": 0.01,
+          "dailyKeys": [
+            "time",
+            "river_discharge"
+          ]
+        }
+      },
+      "neighbors": [
+        {
+          "label": "north +0.1",
+          "lat": 23.82,
+          "lon": 89.7589,
+          "status": 200,
+          "grid": [
+            23.825005,
+            89.775024
+          ],
+          "mean": 0.25,
+          "first": 0.36,
+          "max": 0.36,
+          "nulls": 0
+        },
+        {
+          "label": "south -0.1",
+          "lat": 23.62,
+          "lon": 89.7589,
+          "status": 200,
+          "grid": [
+            23.625,
+            89.775024
+          ],
+          "mean": 0.41,
+          "first": 0.45,
+          "max": 0.45,
+          "nulls": 0
+        },
+        {
+          "label": "east +0.1",
+          "lat": 23.72,
+          "lon": 89.8589,
+          "status": 200,
+          "grid": [
+            23.725006,
+            89.875
+          ],
+          "mean": 14578.17,
+          "first": 15630.47,
+          "max": 15630.47,
+          "nulls": 0
+        },
+        {
+          "label": "west -0.1",
+          "lat": 23.72,
+          "lon": 89.6589,
+          "status": 200,
+          "grid": [
+            23.725006,
+            89.67502
+          ],
+          "mean": 0.09,
+          "first": 0.1,
+          "max": 0.1,
+          "nulls": 0
+        }
+      ],
+      "spread": {
+        "minMean": 0.01,
+        "maxMean": 14578.17,
+        "ratioMaxToMin": 1457817,
+        "baseVsMaxRatio": 0,
+        "cellsBelowOnePercentOfMax": 4,
+        "offsetsTested": 5,
+        "nonZeroCells": 5
+      }
+    },
+    {
+      "id": "bhairab",
+      "nameEn": "Bhairab",
+      "district": "Kishoreganj",
+      "riverContext": "Upper Meghna / Kalni",
+      "pcode": "BGD.003.005.003",
+      "lat": 24.056768,
+      "lon": 90.9800203,
+      "base": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?daily=river_discharge&timezone=GMT&forecast_days=10&latitude=24.056768&longitude=90.9800203",
+        "status": 200,
+        "ok": true,
+        "elapsedMs": 189,
+        "bytes": 475,
+        "cors": "*",
+        "error": null,
+        "summary": {
+          "gridLatitude": 24.075005,
+          "gridLongitude": 90.975006,
+          "timezone": "GMT",
+          "utcOffsetSeconds": 0,
+          "days": 10,
+          "range": [
+            "2026-12-25",
+            "2027-01-03"
+          ],
+          "first": 844.28,
+          "last": 1237.8,
+          "count": 10,
+          "nonNull": 10,
+          "nulls": 0,
+          "min": 844.28,
+          "max": 1237.8,
+          "mean": 1091.27,
+          "dailyKeys": [
+            "time",
+            "river_discharge"
+          ]
+        }
+      },
+      "neighbors": [
+        {
+          "label": "north +0.1",
+          "lat": 24.1568,
+          "lon": 90.98,
+          "status": 200,
+          "grid": [
+            24.175003,
+            90.975006
+          ],
+          "mean": 669.53,
+          "first": 527.45,
+          "max": 738.61,
+          "nulls": 0
+        },
+        {
+          "label": "south -0.1",
+          "lat": 23.9568,
+          "lon": 90.98,
+          "status": 200,
+          "grid": [
+            23.975006,
+            90.975006
+          ],
+          "mean": 0.07,
+          "first": 0.1,
+          "max": 0.1,
+          "nulls": 0
+        },
+        {
+          "label": "east +0.1",
+          "lat": 24.0568,
+          "lon": 91.08,
+          "status": 200,
+          "grid": [
+            24.075005,
+            91.07501
+          ],
+          "mean": 0.43,
+          "first": 0.44,
+          "max": 0.44,
+          "nulls": 0
+        },
+        {
+          "label": "west -0.1",
+          "lat": 24.0568,
+          "lon": 90.88,
+          "status": 200,
+          "grid": [
+            24.075005,
+            90.875
+          ],
+          "mean": 0.52,
+          "first": 0.52,
+          "max": 0.53,
+          "nulls": 0
+        }
+      ],
+      "spread": {
+        "minMean": 0.07,
+        "maxMean": 1091.27,
+        "ratioMaxToMin": 15589.6,
+        "baseVsMaxRatio": 1,
+        "cellsBelowOnePercentOfMax": 3,
+        "offsetsTested": 5,
+        "nonZeroCells": 5
+      }
+    },
+    {
+      "id": "dewanganj",
+      "nameEn": "Dewanganj",
+      "district": "Jamalpur",
+      "riverContext": "Jamuna / Brahmaputra",
+      "pcode": "BGD.005.001.002",
+      "lat": 25.1648405,
+      "lon": 89.7627865,
+      "base": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?daily=river_discharge&timezone=GMT&forecast_days=10&latitude=25.1648405&longitude=89.7627865",
+        "status": 200,
+        "ok": true,
+        "elapsedMs": 201,
+        "bytes": 449,
+        "cors": "*",
+        "error": null,
+        "summary": {
+          "gridLatitude": 25.175003,
+          "gridLongitude": 89.775024,
+          "timezone": "GMT",
+          "utcOffsetSeconds": 0,
+          "days": 10,
+          "range": [
+            "2026-12-25",
+            "2027-01-03"
+          ],
+          "first": 1.97,
+          "last": 1.38,
+          "count": 10,
+          "nonNull": 10,
+          "nulls": 0,
+          "min": 1.38,
+          "max": 1.97,
+          "mean": 1.64,
+          "dailyKeys": [
+            "time",
+            "river_discharge"
+          ]
+        }
+      },
+      "neighbors": [
+        {
+          "label": "north +0.1",
+          "lat": 25.2648,
+          "lon": 89.7628,
+          "status": 200,
+          "grid": [
+            25.275002,
+            89.775024
+          ],
+          "mean": 0.09,
+          "first": 0.1,
+          "max": 0.1,
+          "nulls": 0
+        },
+        {
+          "label": "south -0.1",
+          "lat": 25.0648,
+          "lon": 89.7628,
+          "status": 200,
+          "grid": [
+            25.075005,
+            89.775024
+          ],
+          "mean": 1.85,
+          "first": 2.22,
+          "max": 2.22,
+          "nulls": 0
+        },
+        {
+          "label": "east +0.1",
+          "lat": 25.1648,
+          "lon": 89.8628,
+          "status": 200,
+          "grid": [
+            25.175003,
+            89.875
+          ],
+          "mean": 0.19,
+          "first": 0.21,
+          "max": 0.21,
+          "nulls": 0
+        },
+        {
+          "label": "west -0.1",
+          "lat": 25.1648,
+          "lon": 89.6628,
+          "status": 200,
+          "grid": [
+            25.175003,
+            89.67502
+          ],
+          "mean": 3736.59,
+          "first": 3757.37,
+          "max": 3853.78,
+          "nulls": 0
+        }
+      ],
+      "spread": {
+        "minMean": 0.09,
+        "maxMean": 3736.59,
+        "ratioMaxToMin": 41517.7,
+        "baseVsMaxRatio": 0,
+        "cellsBelowOnePercentOfMax": 4,
+        "offsetsTested": 5,
+        "nonZeroCells": 5
+      }
+    },
+    {
+      "id": "ishwardi",
+      "nameEn": "Ishwardi",
+      "district": "Pabna",
+      "riverContext": "Padma / Ganges near Hardinge Bridge",
+      "pcode": "BGD.006.006.006",
+      "lat": 24.1287022,
+      "lon": 89.0671024,
+      "base": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?daily=river_discharge&timezone=GMT&forecast_days=10&latitude=24.1287022&longitude=89.0671024",
+        "status": 200,
+        "ok": true,
+        "elapsedMs": 202,
+        "bytes": 443,
+        "cors": "*",
+        "error": null,
+        "summary": {
+          "gridLatitude": 24.125,
+          "gridLongitude": 89.07501,
+          "timezone": "GMT",
+          "utcOffsetSeconds": 0,
+          "days": 10,
+          "range": [
+            "2026-12-25",
+            "2027-01-03"
+          ],
+          "first": 0.06,
+          "last": 0.02,
+          "count": 10,
+          "nonNull": 10,
+          "nulls": 0,
+          "min": 0.02,
+          "max": 0.06,
+          "mean": 0.04,
+          "dailyKeys": [
+            "time",
+            "river_discharge"
+          ]
+        }
+      },
+      "neighbors": [
+        {
+          "label": "north +0.1",
+          "lat": 24.2287,
+          "lon": 89.0671,
+          "status": 200,
+          "grid": [
+            24.225006,
+            89.07501
+          ],
+          "mean": 0.57,
+          "first": 0.95,
+          "max": 0.95,
+          "nulls": 0
+        },
+        {
+          "label": "south -0.1",
+          "lat": 24.0287,
+          "lon": 89.0671,
+          "status": 200,
+          "grid": [
+            24.025002,
+            89.07501
+          ],
+          "mean": 0.09,
+          "first": 0.15,
+          "max": 0.15,
+          "nulls": 0
+        },
+        {
+          "label": "east +0.1",
+          "lat": 24.1287,
+          "lon": 89.1671,
+          "status": 200,
+          "grid": [
+            24.125,
+            89.17502
+          ],
+          "mean": 0.17,
+          "first": 0.29,
+          "max": 0.29,
+          "nulls": 0
+        },
+        {
+          "label": "west -0.1",
+          "lat": 24.1287,
+          "lon": 88.9671,
+          "status": 200,
+          "grid": [
+            24.125,
+            88.975006
+          ],
+          "mean": 4838.62,
+          "first": 5394.11,
+          "max": 5394.11,
+          "nulls": 0
+        }
+      ],
+      "spread": {
+        "minMean": 0.04,
+        "maxMean": 4838.62,
+        "ratioMaxToMin": 120965.5,
+        "baseVsMaxRatio": 0,
+        "cellsBelowOnePercentOfMax": 4,
+        "offsetsTested": 5,
+        "nonZeroCells": 5
+      }
+    },
+    {
+      "id": "muladi",
+      "nameEn": "Muladi",
+      "district": "Barishal",
+      "riverContext": "Lower Meghna / Arial Khan delta",
+      "pcode": "BGD.001.002.009",
+      "lat": 22.9132829,
+      "lon": 90.4108006,
+      "base": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?daily=river_discharge&timezone=GMT&forecast_days=10&latitude=22.9132829&longitude=90.4108006",
+        "status": 200,
+        "ok": true,
+        "elapsedMs": 201,
+        "bytes": 447,
+        "cors": "*",
+        "error": null,
+        "summary": {
+          "gridLatitude": 22.925003,
+          "gridLongitude": 90.42502,
+          "timezone": "GMT",
+          "utcOffsetSeconds": 0,
+          "days": 10,
+          "range": [
+            "2026-12-25",
+            "2027-01-03"
+          ],
+          "first": 0.01,
+          "last": 0,
+          "count": 10,
+          "nonNull": 10,
+          "nulls": 0,
+          "min": 0,
+          "max": 0.01,
+          "mean": 0,
+          "dailyKeys": [
+            "time",
+            "river_discharge"
+          ]
+        }
+      },
+      "neighbors": [
+        {
+          "label": "north +0.1",
+          "lat": 23.0133,
+          "lon": 90.4108,
+          "status": 200,
+          "grid": [
+            23.025002,
+            90.42502
+          ],
+          "mean": 1.53,
+          "first": 2.1,
+          "max": 2.1,
+          "nulls": 0
+        },
+        {
+          "label": "south -0.1",
+          "lat": 22.8133,
+          "lon": 90.4108,
+          "status": 200,
+          "grid": [
+            22.825005,
+            90.42502
+          ],
+          "mean": 0,
+          "first": 0,
+          "max": 0,
+          "nulls": 0
+        },
+        {
+          "label": "east +0.1",
+          "lat": 22.9133,
+          "lon": 90.5108,
+          "status": 200,
+          "grid": [
+            22.925003,
+            90.525024
+          ],
+          "mean": 0.04,
+          "first": 0.16,
+          "max": 0.16,
+          "nulls": 0
+        },
+        {
+          "label": "west -0.1",
+          "lat": 22.9133,
+          "lon": 90.3108,
+          "status": 200,
+          "grid": [
+            22.925003,
+            90.32501
+          ],
+          "mean": 0,
+          "first": 0,
+          "max": 0,
+          "nulls": 0
+        }
+      ],
+      "spread": {
+        "minMean": 0,
+        "maxMean": 1.53,
+        "ratioMaxToMin": null,
+        "baseVsMaxRatio": 0,
+        "cellsBelowOnePercentOfMax": 3,
+        "offsetsTested": 5,
+        "nonZeroCells": 2
+      }
+    },
+    {
+      "id": "ajmiriganj",
+      "nameEn": "Ajmiriganj",
+      "district": "Habiganj",
+      "riverContext": "Kalni / Kushiyara haor",
+      "pcode": "BGD.008.001.001",
+      "lat": 24.5579044,
+      "lon": 91.2361655,
+      "base": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?daily=river_discharge&timezone=GMT&forecast_days=10&latitude=24.5579044&longitude=91.2361655",
+        "status": 200,
+        "ok": true,
+        "elapsedMs": 191,
+        "bytes": 468,
+        "cors": "*",
+        "error": null,
+        "summary": {
+          "gridLatitude": 24.575005,
+          "gridLongitude": 91.225006,
+          "timezone": "GMT",
+          "utcOffsetSeconds": 0,
+          "days": 10,
+          "range": [
+            "2026-12-25",
+            "2027-01-03"
+          ],
+          "first": 521.4,
+          "last": 653.64,
+          "count": 10,
+          "nonNull": 10,
+          "nulls": 0,
+          "min": 521.4,
+          "max": 655.15,
+          "mean": 619.93,
+          "dailyKeys": [
+            "time",
+            "river_discharge"
+          ]
+        }
+      },
+      "neighbors": [
+        {
+          "label": "north +0.1",
+          "lat": 24.6579,
+          "lon": 91.2362,
+          "status": 200,
+          "grid": [
+            24.675003,
+            91.225006
+          ],
+          "mean": 24.66,
+          "first": 22.6,
+          "max": 25.67,
+          "nulls": 0
+        },
+        {
+          "label": "south -0.1",
+          "lat": 24.4579,
+          "lon": 91.2362,
+          "status": 200,
+          "grid": [
+            24.475006,
+            91.225006
+          ],
+          "mean": 34.9,
+          "first": 31.14,
+          "max": 36.15,
+          "nulls": 0
+        },
+        {
+          "label": "east +0.1",
+          "lat": 24.5579,
+          "lon": 91.3362,
+          "status": 200,
+          "grid": [
+            24.575005,
+            91.32501
+          ],
+          "mean": 6.28,
+          "first": 6.16,
+          "max": 6.36,
+          "nulls": 0
+        },
+        {
+          "label": "west -0.1",
+          "lat": 24.5579,
+          "lon": 91.1362,
+          "status": 200,
+          "grid": [
+            24.575005,
+            91.125
+          ],
+          "mean": 26.76,
+          "first": 23.15,
+          "max": 28.38,
+          "nulls": 0
+        }
+      ],
+      "spread": {
+        "minMean": 6.28,
+        "maxMean": 619.93,
+        "ratioMaxToMin": 98.7,
+        "baseVsMaxRatio": 1,
+        "cellsBelowOnePercentOfMax": 0,
+        "offsetsTested": 5,
+        "nonZeroCells": 5
+      }
+    },
+    {
+      "id": "chhatak",
+      "nameEn": "Chhatak",
+      "district": "Sunamganj",
+      "riverContext": "Surma",
+      "pcode": "BGD.008.003.002",
+      "lat": 25.033745,
+      "lon": 91.6618288,
+      "base": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?daily=river_discharge&timezone=GMT&forecast_days=10&latitude=25.033745&longitude=91.6618288",
+        "status": 200,
+        "ok": true,
+        "elapsedMs": 195,
+        "bytes": 448,
+        "cors": "*",
+        "error": null,
+        "summary": {
+          "gridLatitude": 25.025002,
+          "gridLongitude": 91.67502,
+          "timezone": "GMT",
+          "utcOffsetSeconds": 0,
+          "days": 10,
+          "range": [
+            "2026-12-25",
+            "2027-01-03"
+          ],
+          "first": 0.81,
+          "last": 0.71,
+          "count": 10,
+          "nonNull": 10,
+          "nulls": 0,
+          "min": 0.71,
+          "max": 0.84,
+          "mean": 0.78,
+          "dailyKeys": [
+            "time",
+            "river_discharge"
+          ]
+        }
+      },
+      "neighbors": [
+        {
+          "label": "north +0.1",
+          "lat": 25.1337,
+          "lon": 91.6618,
+          "status": 200,
+          "grid": [
+            25.125,
+            91.67502
+          ],
+          "mean": 2.09,
+          "first": 2.27,
+          "max": 2.27,
+          "nulls": 0
+        },
+        {
+          "label": "south -0.1",
+          "lat": 24.9337,
+          "lon": 91.6618,
+          "status": 200,
+          "grid": [
+            24.925003,
+            91.67502
+          ],
+          "mean": 8.67,
+          "first": 8.23,
+          "max": 9.02,
+          "nulls": 0
+        },
+        {
+          "label": "east +0.1",
+          "lat": 25.0337,
+          "lon": 91.7618,
+          "status": 200,
+          "grid": [
+            25.025002,
+            91.775024
+          ],
+          "mean": 0.76,
+          "first": 0.81,
+          "max": 0.82,
+          "nulls": 0
+        },
+        {
+          "label": "west -0.1",
+          "lat": 25.0337,
+          "lon": 91.5618,
+          "status": 200,
+          "grid": [
+            25.025002,
+            91.57501
+          ],
+          "mean": 122.84,
+          "first": 116.49,
+          "max": 127.23,
+          "nulls": 0
+        }
+      ],
+      "spread": {
+        "minMean": 0.76,
+        "maxMean": 122.84,
+        "ratioMaxToMin": 161.6,
+        "baseVsMaxRatio": 0.006,
+        "cellsBelowOnePercentOfMax": 2,
+        "offsetsTested": 5,
+        "nonZeroCells": 5
+      }
+    },
+    {
+      "id": "sirajdikhan",
+      "nameEn": "Sirajdikhan",
+      "district": "Munshiganj",
+      "riverContext": "Dhaleshwari / Ichamati",
+      "pcode": "BGD.003.008.004",
+      "lat": 23.5729062,
+      "lon": 90.3802202,
+      "base": {
+        "url": "https://flood-api.open-meteo.com/v1/flood?daily=river_discharge&timezone=GMT&forecast_days=10&latitude=23.5729062&longitude=90.3802202",
+        "status": 200,
+        "ok": true,
+        "elapsedMs": 202,
+        "bytes": 445,
+        "cors": "*",
+        "error": null,
+        "summary": {
+          "gridLatitude": 23.575005,
+          "gridLongitude": 90.375,
+          "timezone": "GMT",
+          "utcOffsetSeconds": 0,
+          "days": 10,
+          "range": [
+            "2026-12-25",
+            "2027-01-03"
+          ],
+          "first": 0.35,
+          "last": 0.18,
+          "count": 10,
+          "nonNull": 10,
+          "nulls": 0,
+          "min": 0.18,
+          "max": 0.35,
+          "mean": 0.25,
+          "dailyKeys": [
+            "time",
+            "river_discharge"
+          ]
+        }
+      },
+      "neighbors": [
+        {
+          "label": "north +0.1",
+          "lat": 23.6729,
+          "lon": 90.3802,
+          "status": 200,
+          "grid": [
+            23.675003,
+            90.375
+          ],
+          "mean": 21.25,
+          "first": 29.97,
+          "max": 29.97,
+          "nulls": 0
+        },
+        {
+          "label": "south -0.1",
+          "lat": 23.4729,
+          "lon": 90.3802,
+          "status": 200,
+          "grid": [
+            23.475006,
+            90.375
+          ],
+          "mean": 0.31,
+          "first": 0.44,
+          "max": 0.44,
+          "nulls": 0
+        },
+        {
+          "label": "east +0.1",
+          "lat": 23.5729,
+          "lon": 90.4802,
+          "status": 200,
+          "grid": [
+            23.575005,
+            90.475006
+          ],
+          "mean": 74.5,
+          "first": 100.39,
+          "max": 100.39,
+          "nulls": 0
+        },
+        {
+          "label": "west -0.1",
+          "lat": 23.5729,
+          "lon": 90.2802,
+          "status": 200,
+          "grid": [
+            23.575005,
+            90.275024
+          ],
+          "mean": 0.07,
+          "first": 0.09,
+          "max": 0.09,
+          "nulls": 0
+        }
+      ],
+      "spread": {
+        "minMean": 0.07,
+        "maxMean": 74.5,
+        "ratioMaxToMin": 1064.3,
+        "baseVsMaxRatio": 0.003,
+        "cellsBelowOnePercentOfMax": 3,
+        "offsetsTested": 5,
+        "nonZeroCells": 5
+      }
+    }
+  ],
+  "details": {
+    "forecast-30-days": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "forecast_days": 30
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 193,
+      "bytes": 911,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 30,
+      "range": [
+        "2026-12-25",
+        "2027-01-23"
+      ],
+      "first": 15594.52,
+      "last": 4622.81,
+      "count": 30,
+      "nonNull": 30,
+      "nulls": 0,
+      "min": 4622.81,
+      "max": 15594.52,
+      "mean": 9206.13,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          15594.52,
+          15416.01,
+          15204.48,
+          14995.85,
+          14756.07
+        ],
+        "last5": [
+          4908.08,
+          4851.89,
+          4774.29,
+          4697.94,
+          4622.81
+        ]
+      }
+    },
+    "forecast-default-92": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 195,
+      "bytes": 2213,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 92,
+      "range": [
+        "2026-12-25",
+        "2027-03-26"
+      ],
+      "first": 15594.52,
+      "last": 5163.16,
+      "count": 92,
+      "nonNull": 92,
+      "nulls": 0,
+      "min": 2977.52,
+      "max": 15594.52,
+      "mean": 5366.01,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          15594.52,
+          15416.01,
+          15204.48,
+          14995.85,
+          14756.07
+        ],
+        "last5": [
+          3442.5,
+          3705.81,
+          3809.66,
+          3889.45,
+          5163.16
+        ]
+      }
+    },
+    "forecast-documented-max-210": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "forecast_days": 210
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 202,
+      "bytes": 4720,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 210,
+      "range": [
+        "2026-12-25",
+        "2027-07-22"
+      ],
+      "first": 15594.52,
+      "last": null,
+      "count": 210,
+      "nonNull": 192,
+      "nulls": 18,
+      "min": 2977.52,
+      "max": 79249.17,
+      "mean": 13833.8,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          15594.52,
+          15416.01,
+          15204.48,
+          14995.85,
+          14756.07
+        ],
+        "last5": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    "forecast-over-documented-220": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "forecast_days": 220
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 202,
+      "bytes": 4900,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 220,
+      "range": [
+        "2026-12-25",
+        "2027-08-01"
+      ],
+      "first": 15594.52,
+      "last": null,
+      "count": 220,
+      "nonNull": 192,
+      "nulls": 28,
+      "min": 2977.52,
+      "max": 79249.17,
+      "mean": 13833.8,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          15594.52,
+          15416.01,
+          15204.48,
+          14995.85,
+          14756.07
+        ],
+        "last5": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    "forecast-ensemble-stats-30": {
+      "request": {
+        "daily": "river_discharge,river_discharge_mean,river_discharge_median,river_discharge_max,river_discharge_min,river_discharge_p25,river_discharge_p75",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "forecast_days": 30
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 194,
+      "bytes": 2760,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 30,
+      "range": [
+        "2026-12-25",
+        "2027-01-23"
+      ],
+      "first": 15594.52,
+      "last": 4622.81,
+      "count": 30,
+      "nonNull": 30,
+      "nulls": 0,
+      "min": 4622.81,
+      "max": 15594.52,
+      "mean": 9206.13,
+      "dailyKeys": [
+        "time",
+        "river_discharge",
+        "river_discharge_mean",
+        "river_discharge_median",
+        "river_discharge_max",
+        "river_discharge_min",
+        "river_discharge_p25",
+        "river_discharge_p75"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          15594.52,
+          15416.01,
+          15204.48,
+          14995.85,
+          14756.07
+        ],
+        "last5": [
+          4908.08,
+          4851.89,
+          4774.29,
+          4697.94,
+          4622.81
+        ]
+      }
+    },
+    "forecast-ensemble-members-5": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "forecast_days": 5,
+        "ensemble": "true"
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 200,
+      "bytes": 5827,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 5,
+      "range": [
+        "2026-12-25",
+        "2026-12-29"
+      ],
+      "first": 15594.52,
+      "last": 14756.07,
+      "count": 5,
+      "nonNull": 5,
+      "nulls": 0,
+      "min": 14756.07,
+      "max": 15594.52,
+      "mean": 15193.39,
+      "dailyKeys": [
+        "time",
+        "river_discharge",
+        "river_discharge_member01",
+        "river_discharge_member02",
+        "river_discharge_member03",
+        "river_discharge_member04",
+        "river_discharge_member05",
+        "river_discharge_member06",
+        "river_discharge_member07",
+        "river_discharge_member08",
+        "river_discharge_member09",
+        "river_discharge_member10",
+        "river_discharge_member11",
+        "river_discharge_member12",
+        "river_discharge_member13",
+        "river_discharge_member14",
+        "river_discharge_member15",
+        "river_discharge_member16",
+        "river_discharge_member17",
+        "river_discharge_member18",
+        "river_discharge_member19",
+        "river_discharge_member20",
+        "river_discharge_member21",
+        "river_discharge_member22",
+        "river_discharge_member23",
+        "river_discharge_member24",
+        "river_discharge_member25",
+        "river_discharge_member26",
+        "river_discharge_member27",
+        "river_discharge_member28",
+        "river_discharge_member29",
+        "river_discharge_member30",
+        "river_discharge_member31",
+        "river_discharge_member32",
+        "river_discharge_member33",
+        "river_discharge_member34",
+        "river_discharge_member35",
+        "river_discharge_member36",
+        "river_discharge_member37",
+        "river_discharge_member38",
+        "river_discharge_member39",
+        "river_discharge_member40",
+        "river_discharge_member41",
+        "river_discharge_member42",
+        "river_discharge_member43",
+        "river_discharge_member44",
+        "river_discharge_member45",
+        "river_discharge_member46",
+        "river_discharge_member47",
+        "river_discharge_member48",
+        "river_discharge_member49",
+        "river_discharge_member50"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 50,
+      "sample": {
+        "first5": [
+          15594.52,
+          15416.01,
+          15204.48,
+          14995.85,
+          14756.07
+        ],
+        "last5": [
+          15594.52,
+          15416.01,
+          15204.48,
+          14995.85,
+          14756.07
+        ]
+      }
+    },
+    "past-5-plus-forecast-5": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "past_days": 5,
+        "forecast_days": 5
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 200,
+      "bytes": 488,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 10,
+      "range": [
+        "2026-12-20",
+        "2026-12-29"
+      ],
+      "first": 16633.14,
+      "last": 14756.07,
+      "count": 10,
+      "nonNull": 10,
+      "nulls": 0,
+      "min": 14756.07,
+      "max": 16633.14,
+      "mean": 15702.81,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          16633.14,
+          16404.9,
+          16217.1,
+          15994.58,
+          15811.48
+        ],
+        "last5": [
+          15594.52,
+          15416.01,
+          15204.48,
+          14995.85,
+          14756.07
+        ]
+      }
+    },
+    "timezone-gmt-5": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "forecast_days": 5
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 196,
+      "bytes": 378,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 5,
+      "range": [
+        "2026-12-25",
+        "2026-12-29"
+      ],
+      "first": 15594.52,
+      "last": 14756.07,
+      "count": 5,
+      "nonNull": 5,
+      "nulls": 0,
+      "min": 14756.07,
+      "max": 15594.52,
+      "mean": 15193.39,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          15594.52,
+          15416.01,
+          15204.48,
+          14995.85,
+          14756.07
+        ],
+        "last5": [
+          15594.52,
+          15416.01,
+          15204.48,
+          14995.85,
+          14756.07
+        ]
+      }
+    },
+    "timezone-dhaka-5": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "Asia/Dhaka",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "forecast_days": 5
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 187,
+      "bytes": 392,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "Asia/Dhaka",
+      "utcOffsetSeconds": 21600,
+      "days": 5,
+      "range": [
+        "2026-12-25",
+        "2026-12-29"
+      ],
+      "first": 15811.48,
+      "last": 14995.85,
+      "count": 5,
+      "nonNull": 5,
+      "nulls": 0,
+      "min": 14995.85,
+      "max": 15811.48,
+      "mean": 15404.47,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          15811.48,
+          15594.52,
+          15416.01,
+          15204.48,
+          14995.85
+        ],
+        "last5": [
+          15811.48,
+          15594.52,
+          15416.01,
+          15204.48,
+          14995.85
+        ]
+      }
+    },
+    "cell-selection-land-at-goalanda-capital": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.7200316,
+        "longitude": 89.7589328,
+        "forecast_days": 5,
+        "cell_selection": "land"
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 190,
+      "bytes": 358,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.725006,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 5,
+      "range": [
+        "2026-12-25",
+        "2026-12-29"
+      ],
+      "first": 0.07,
+      "last": 0,
+      "count": 5,
+      "nonNull": 5,
+      "nulls": 0,
+      "min": 0,
+      "max": 0.07,
+      "mean": 0.03,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          0.07,
+          0.04,
+          0.02,
+          0.01,
+          0
+        ],
+        "last5": [
+          0.07,
+          0.04,
+          0.02,
+          0.01,
+          0
+        ]
+      }
+    },
+    "cell-selection-sea-at-goalanda-capital": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.7200316,
+        "longitude": 89.7589328,
+        "forecast_days": 5,
+        "cell_selection": "sea"
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 202,
+      "bytes": 358,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.725006,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 5,
+      "range": [
+        "2026-12-25",
+        "2026-12-29"
+      ],
+      "first": 0.07,
+      "last": 0,
+      "count": 5,
+      "nonNull": 5,
+      "nulls": 0,
+      "min": 0,
+      "max": 0.07,
+      "mean": 0.03,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          0.07,
+          0.04,
+          0.02,
+          0.01,
+          0
+        ],
+        "last5": [
+          0.07,
+          0.04,
+          0.02,
+          0.01,
+          0
+        ]
+      }
+    },
+    "historical-1984-jan": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "start_date": "1984-01-01",
+        "end_date": "1984-01-10"
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 189,
+      "bytes": 447,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 10,
+      "range": [
+        "1984-01-01",
+        "1984-01-10"
+      ],
+      "first": null,
+      "last": null,
+      "count": 10,
+      "nonNull": 0,
+      "nulls": 10,
+      "min": null,
+      "max": null,
+      "mean": null,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "last5": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    "historical-1990-jun": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "start_date": "1990-06-01",
+        "end_date": "1990-06-10"
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 201,
+      "bytes": 447,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 10,
+      "range": [
+        "1990-06-01",
+        "1990-06-10"
+      ],
+      "first": null,
+      "last": null,
+      "count": 10,
+      "nonNull": 0,
+      "nulls": 10,
+      "min": null,
+      "max": null,
+      "mean": null,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "last5": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      }
+    },
+    "historical-2000-jun": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "start_date": "2000-06-01",
+        "end_date": "2000-06-10"
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 204,
+      "bytes": 488,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 10,
+      "range": [
+        "2000-06-01",
+        "2000-06-10"
+      ],
+      "first": 65916.35,
+      "last": 50814.93,
+      "count": 10,
+      "nonNull": 10,
+      "nulls": 0,
+      "min": 45813.17,
+      "max": 65916.35,
+      "mean": 51117.19,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          65916.35,
+          58612.83,
+          53455.46,
+          49772.71,
+          46988.4
+        ],
+        "last5": [
+          45813.17,
+          45918.82,
+          46237.1,
+          47642.1,
+          50814.93
+        ]
+      }
+    },
+    "historical-2022-monsoon": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "start_date": "2022-06-01",
+        "end_date": "2022-08-31"
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 201,
+      "bytes": 2292,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 92,
+      "range": [
+        "2022-06-01",
+        "2022-08-31"
+      ],
+      "first": 31549.05,
+      "last": 59155.14,
+      "count": 92,
+      "nonNull": 92,
+      "nulls": 0,
+      "min": 30759.96,
+      "max": 95718.4,
+      "mean": 59786.46,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          31549.05,
+          30830.87,
+          30759.96,
+          31987.96,
+          34672.68
+        ],
+        "last5": [
+          50465.14,
+          50698.06,
+          51521.85,
+          54826.68,
+          59155.14
+        ]
+      }
+    },
+    "historical-recent-2026-jun-dec": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "start_date": "2026-06-01",
+        "end_date": "2026-12-31"
+      },
+      "status": 200,
+      "ok": true,
+      "elapsedMs": 188,
+      "bytes": 4966,
+      "cors": "*",
+      "error": null,
+      "gridLatitude": 23.775002,
+      "gridLongitude": 89.775024,
+      "timezone": "GMT",
+      "utcOffsetSeconds": 0,
+      "days": 214,
+      "range": [
+        "2026-06-01",
+        "2026-12-31"
+      ],
+      "first": 31914.39,
+      "last": 14222.28,
+      "count": 214,
+      "nonNull": 214,
+      "nulls": 0,
+      "min": 8316.64,
+      "max": 86098.37,
+      "mean": 44955.63,
+      "dailyKeys": [
+        "time",
+        "river_discharge"
+      ],
+      "hasGenerationTime": true,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "latitude",
+        "longitude",
+        "generationtime_ms",
+        "utc_offset_seconds",
+        "timezone",
+        "timezone_abbreviation",
+        "elevation",
+        "daily_units",
+        "daily"
+      ],
+      "memberKeys": 0,
+      "sample": {
+        "first5": [
+          31914.39,
+          29647.32,
+          27988.82,
+          26914.34,
+          26606.26
+        ],
+        "last5": [
+          15204.48,
+          14995.85,
+          14756.07,
+          14486.71,
+          14222.28
+        ]
+      }
+    },
+    "historical-before-1984": {
+      "request": {
+        "daily": "river_discharge",
+        "timezone": "GMT",
+        "latitude": 23.77,
+        "longitude": 89.76,
+        "start_date": "1983-12-25",
+        "end_date": "1983-12-31"
+      },
+      "status": 400,
+      "ok": false,
+      "elapsedMs": 187,
+      "bytes": 102,
+      "cors": "*",
+      "error": "Parameter 'start_date' is out of allowed range from 1984-01-01 to 2027-12-25",
+      "days": 0,
+      "range": null,
+      "hasGenerationTime": false,
+      "hasSourceTimestamp": false,
+      "responseKeys": [
+        "error",
+        "reason"
+      ],
+      "dailyKeys": [],
+      "memberKeys": 0,
+      "sample": null
+    }
+  },
+  "longHorizon": {
+    "requestDays": 220,
+    "returnedDays": 220,
+    "nonNull": 192,
+    "nulls": 28,
+    "lastValidDate": "2027-07-04",
+    "firstNullAfterLastValid": "2027-07-05"
+  },
+  "ffwcLegacyComparison": {
+    "url": "http://old.ffwc.gov.bd/",
+    "status": 200,
+    "ok": true,
+    "elapsedMs": 135,
+    "bytes": 218477,
+    "httpsReachable": false,
+    "pageUpdatedLabel": "20 Dec 2026",
+    "note": "Legacy public HTML portal, HTTP only; page is marked beta and updated manually. Used only to compare station context, never ingested.",
+    "stations": [
+      {
+        "stationName": "Goalondo",
+        "stationId": "SW91.9R",
+        "riverName": "Ganges",
+        "district": "Rajbari",
+        "upazila": "Goalanda",
+        "waterLevelMmsl": 2.45,
+        "recordedAt": "20-Dec-2026 09:00",
+        "dangerLevelMmsl": 8.2,
+        "statusText": "575cm Below Danger Level",
+        "trend": "Rising 🡅 (+2cm)",
+        "rawExcerpt": "Station Name: Goalondo Station ID: SW91.9R River Name: Ganges Division: Dhaka District: Rajbari Upazilla: Goalanda Union: Debagram Average Land Level: (mPWD) --> Water Level: 2.45 mMSL (Recorded At: 20-Dec-2026 09:00) Highest Water Level: 9.45 mMSL Danger Level: 8.20 mMSL Status: 575cm Below Danger Level Trend (Last 3-hour): Rising 🡅 (+2cm) Highest Water Level: 9.45 mMSL --> Last 24h Rise/Fall: -5cm Station Name: Mirpur Station ID: SW302 River Name: Turag Division: Dhaka District: Dhaka Upazilla: Mirpur Thana Union: Mirpur Average Land Level: (mPWD) --> Water Level: 1.10 mMSL (Recorded At: 07"
+      },
+      {
+        "stationName": "Bhairabbazar",
+        "stationId": "SW273",
+        "riverName": "Upper Meghna",
+        "district": "Kishorganj",
+        "upazila": "Bhairab",
+        "waterLevelMmsl": 0.57,
+        "recordedAt": "20-Dec-2026 09:00",
+        "dangerLevelMmsl": 5.8,
+        "statusText": "523cm Below Danger Level",
+        "trend": "Falling 🡇 (-5cm)",
+        "rawExcerpt": "Station Name: Bhairabbazar Station ID: SW273 River Name: Upper Meghna Division: Dhaka District: Kishorganj Upazilla: Bhairab Union: Paurashava Average Land Level: (mPWD) --> Water Level: 0.57 mMSL (Recorded At: 20-Dec-2026 09:00) Highest Water Level: 6.69 mMSL Danger Level: 5.80 mMSL Status: 523cm Below Danger Level Trend (Last 3-hour): Falling 🡇 (-5cm) Highest Water Level: 6.69 mMSL --> Last 24h Rise/Fall: +7cm Station Name: Hardinge-RB Station ID: SW90 River Name: Ganges Division: Rajshahi District: Pabna Upazilla: Ishwardi Union: Pakshi Average Land Level: (mPWD) --> Water Level: 6.49 mMSL"
+      },
+      {
+        "stationName": "Hardinge-RB",
+        "stationId": "SW90",
+        "riverName": "Ganges",
+        "district": "Pabna",
+        "upazila": "Ishwardi",
+        "waterLevelMmsl": 6.49,
+        "recordedAt": "20-Dec-2026 09:00",
+        "dangerLevelMmsl": 13.8,
+        "statusText": "731cm Below Danger Level",
+        "trend": "Steady 🠶 (0cm)",
+        "rawExcerpt": "Station Name: Hardinge-RB Station ID: SW90 River Name: Ganges Division: Rajshahi District: Pabna Upazilla: Ishwardi Union: Pakshi Average Land Level: (mPWD) --> Water Level: 6.49 mMSL (Recorded At: 20-Dec-2026 09:00) Highest Water Level: 14.33 mMSL Danger Level: 13.80 mMSL Status: 731cm Below Danger Level Trend (Last 3-hour): Steady 🠶 (0cm) Highest Water Level: 14.33 mMSL --> Last 24h Rise/Fall: -2cm Station Name: Nayarhat Station ID: SW14.5 River Name: Bangshi Division: Dhaka District: Tangail Upazilla: Mirzapur Union: Ajgana Average Land Level: (mPWD) --> Water Level: 1.64 mMSL (Recorded At"
+      },
+      {
+        "stationName": "Bahadurabad",
+        "stationId": "SW46.9L",
+        "riverName": "Jamuna",
+        "district": "Jamalpur",
+        "upazila": "Islampur",
+        "waterLevelMmsl": 12.56,
+        "recordedAt": "20-Dec-2026 09:00",
+        "dangerLevelMmsl": 19.05,
+        "statusText": "649cm Below Danger Level",
+        "trend": "Falling 🡇 (-1cm)",
+        "rawExcerpt": "Station Name: Bahadurabad Station ID: SW46.9L River Name: Jamuna Division: Dhaka District: Jamalpur Upazilla: Islampur Union: Belgachha Average Land Level: (mPWD) --> Water Level: 12.56 mMSL (Recorded At: 20-Dec-2026 09:00) Highest Water Level: 20.63 mMSL Danger Level: 19.05 mMSL Status: 649cm Below Danger Level Trend (Last 3-hour): Falling 🡇 (-1cm) Highest Water Level: 20.63 mMSL --> Last 24h Rise/Fall: -6cm Station Name: Durgapur Station ID: SW263 River Name: Someswari Division: Dhaka District: Netrokona Upazilla: Durgapur Union: Kullagora Average Land Level: (mPWD) --> Water Level: 7.24 mM"
+      }
+    ]
+  },
+  "conclusions": {
+    "usableAtCodAbAdminPoints": false,
+    "counts": {
+      "pointsTested": 8,
+      "baseBelowOnePercentOfLocalMax": 6,
+      "baseZero": 1,
+      "baseIsLocalMaxAmongTestedOffsets": 2,
+      "lowestObservedSpreadRatioAcrossOffsets": 98.7
+    },
+    "reasons": [
+      "6 of 8 COD-AB administrative representative points selected a nearest GloFAS cell whose 10-day mean discharge was less than 1% of the best cell among the point plus four 0.1° offsets (Goalanda (0.01 vs local max 14578.17 m³/s); Dewanganj (1.64 vs local max 3736.59 m³/s); Ishwardi (0.04 vs local max 4838.62 m³/s); Muladi (0 vs local max 1.53 m³/s); Chhatak (0.78 vs local max 122.84 m³/s); Sirajdikhan (0.25 vs local max 74.5 m³/s)). 1 base point(s) returned a zero mean (Muladi).",
+      "Only 2 of 8 base points (Bhairab, Ajmiriganj) were the highest-discharge cell among the tested offsets; moving a coordinate by 0.1° still changed mean discharge by at least 98.7x, confirming Open-Meteo's documented river/grid-cell selection caveat.",
+      "cell_selection=land and cell_selection=sea at the Goalanda capital returned the same 0.07 m³/s as nearest on the 5-day test; switching the parameter did not fix wrong-cell selection.",
+      "The API returns modeled daily river discharge (m³/s), not FFWC measured water level (mMSL) or danger level; there is no rating curve, official danger threshold, or flood class in the feed.",
+      "Response has no model issue/update timestamp, no source timestamp, no forecast run identifier and no explicit GloFAS version field; only fetchedAt is known.",
+      "Historical requests for 1984 and 1990 returned null values at the tested main-channel cells though docs advertise data from 1984; 2000+ and 2022+ returned non-null values. A 210-day request returned 18 trailing nulls (last valid 2027-07-04 at the tested cell); documented max 210 was not strictly enforced (220 accepted) — do not rely on the edges."
+    ],
+    "recommendation": "Do not integrate as a live river/flood module using COD-AB representative points. Record as rejected for MVP; revisit only if a validated GloFAS river-cell catalogue and threshold methodology exist, and always label as modeled discharge, never water level."
+  }
+}

@@ -167,6 +167,8 @@ Fixture provenance: real RSS and CAP XML retrieved on 25 Dec 2026, sanitised of 
 
 ### 4.8.1 CAP reliability state tests (`features/alerts/capState.ts`)
 
+**Final normative specification:** [cap-state-machine-test-spec.md](cap-state-machine-test-spec.md) (CAP-SM-01…CAP-SM-27 + global invariants). It expands and supersedes the summary rows below; both must pass where overlapping. Key reference-safety rule: an `Update` with zero references or any unresolved/out-of-feed/ambiguous reference is **never** confirmed; it is `active_unverified` on a live feed with the BMD CAP caveat. Out-of-feed references change no state and are recorded in `unresolvedReferences`. Conflicting duplicate ids are quarantined as `ambiguous_duplicates`, never active.
+
 | ID | Case | Expected |
 |---|---|---|
 | S-01 | Active Alert, valid effectiveAt ≤ now < expiresAt, live feed, Actual/Public/Alert | `active_confirmed`; counted active; polygons allowed; confirmation `confirmed` |
@@ -177,8 +179,8 @@ Fixture provenance: real RSS and CAP XML retrieved on 25 Dec 2026, sanitised of 
 | S-06 | Missing/invalid effectiveAt or expiresAt; expiresAt ≤ effectiveAt | `timing_unknown` data-quality bucket; never active; never emergency-styled/polygons |
 | S-07 | status Exercise/Test/Draft/System or scope Restricted/Private | `non_public`; never active; data-quality warning only |
 | S-08 | msgType Cancel/Ack/Error; cancel itself | `cancelled`/`non_public`; never emergency; referenced in-feed alerts moved to `cancelled` even if their expiry is future |
-| S-09 | Update referencing two earlier in-feed alerts (real 23 Sep item pattern) | Referenced items `superseded`; Update evaluated normally (active only if timing/fresh feed pass) |
-| S-10 | Reference to identifier outside latest five | No crash/effect; documented latest-five limitation; no false cancellation |
+| S-09 | Update referencing two earlier in-feed alerts (real 23 Sep item pattern when those ids are included) | Referenced items `superseded`; Update evaluated normally (active_confirmed only if all references resolve in-feed, own timing/status valid and feed live; zero/unresolved references → reference-incomplete, active_unverified, never confirmed) |
+| S-10 | Reference to identifier outside latest five (Update or Cancel) | No crash/state change to other alerts; reference recorded in `unresolvedReferences`; no out-of-feed alert inferred active or inactive; Update with unresolved reference never confirmed; Cancel never an emergency; latest-five caveat shown |
 | S-11 | Clock crosses expiresAt while page open | Pure re-resolution on minute/timer tick moves item active→expired (or drops if >30 days); never stays active |
 | S-12 | Snapshot cached while active, then app goes offline/stale | Re-resolved to `active_unverified`, polygons hidden, stale banner + last fetch time; no confirmed count |
 | S-13 | Partial detail alert (no infos) | Never active; excluded from counts/polygons |

@@ -1,0 +1,19 @@
+# Gitleaks configuration for Bangladesh Watcher repository audits.
+# Default rules are extended with two project-specific rules. Secrets are never
+# stored in this file. Run with --redact so findings are not printed in full.
+title = "Bangladesh Watcher audit rules"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "keenable-api-key"
+description = "Keenable API key"
+regex = '''keen_[A-Za-z0-9_]{60,}'''
+keywords = ["keen_"]
+
+[[rules]]
+id = "ffwc-internal-header-value"
+description = "FFWC internal header literal value"
+regex = '''x-ffwc-internal-key["']?\s*[:=]\s*["'][A-Za-z0-9_\-]{16,}["']'''
+keywords = ["x-ffwc-internal-key"]

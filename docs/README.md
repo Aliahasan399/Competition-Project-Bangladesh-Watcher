@@ -41,6 +41,8 @@ Start with the root [README](../README.md) for the project overview and current 
 | [monetization-proposal.md](delivery/monetization-proposal.md) | Segments, product ladder, cost/licence constraints, pricing hypotheses, 90-day validation |
 | [demo-script.md](delivery/demo-script.md) | 60-second bilingual narration, data-state contingencies, recording/editing rules |
 | [shot-list.md](delivery/shot-list.md) | Scene-by-scene capture plan with actions, overlays and fallbacks |
+| [cap-state-machine-test-spec.md](delivery/cap-state-machine-test-spec.md) | Final CAP-SM-01…CAP-SM-27 test specification, reference-safety rules, global invariants |
+| [build-readiness.md](delivery/build-readiness.md) | Final seven-day confirmation, P0/P1/P2 priorities, Node 24 readiness, deployment access, probe/test commands, emergency fallbacks |
 | [submission-checklist.md](delivery/submission-checklist.md) | Fixed submission fields, release checks, owner actions, final 30-minute verification |
 
 ## Current test commands
@@ -49,13 +51,16 @@ Start with the root [README](../README.md) for the project overview and current 
 node scripts/probe-sources.mjs   # live provider verification; writes docs/research/evidence/api-probe-latest.json
 node scripts/probe-flood.mjs     # GloFAS flood API research probe; writes flood-api-probe-latest.json
 python scripts/audit-geography.py  # COD-AB geography/crosswalk audit; writes geography-audit-latest.json
+python scripts/audit-geography.py --xlsx <cached.xlsx> --zip <cached.zip>  # COD-AB audit
+python scripts/reconcile-geography.py --xlsx <cached.xlsx> --zip <cached.zip>  # exact level reconciliation
 node scripts/check-docs.mjs      # Markdown links, fences, placeholder/secret checks, evidence JSON
 node scripts/check-consistency.mjs  # documented counts/claims vs evidence, banned overclaims
-gitleaks dir . --config <audit.toml> --redact
-gitleaks git . --config <audit.toml> --log-opts=--all --redact
+gitleaks dir . --config .gitleaks.toml --redact
+gitleaks git . --config .gitleaks.toml --log-opts="--all" --redact
 ```
 
-## Audit 02
+## Audit 02 and Final Closeout
 
+- [Pre-Build Final Closeout](PRE-BUILD-FINAL-CLOSEOUT.md) — geography count reconciliation, historical SEC-01 disposition, final CAP state-machine test spec, build readiness, evidence/commits. **Final pre-build document.**
 - [Pre-Build Audit 02 report](PRE-BUILD-AUDIT-02.md) — new research, live tests, security/geography/dependency audits, corrected scoring, commits and owner actions.
 - [Final pre-build agent report (with Audit 02 updates)](FINAL-AGENT-REPORT.md).

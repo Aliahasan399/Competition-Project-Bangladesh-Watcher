@@ -1,8 +1,12 @@
 # Historical gitleaks findings triaged during Pre-Build Audit 02 (25 Dec 2026).
-# Both point to the same temporary HDX/S3 presigned download URL that the first
-# probe stored in its finalUrl field. The signature expired at 2026-12-25
-# 07:20:35 UTC (about two hours after issue). Current evidence strips URL query
-# strings, probe-sources.mjs was fixed, and history is preserved without
-# force-push because the token is already expired.
+# Both point to the same kind of temporary HDX/S3 presigned download URL that the
+# first probe stored in its finalUrl field. No secret values are stored here.
+# - Commit 004bc65 URL expired 2026-12-25T05:45:48Z.
+# - Commit ab6f09b URL expired 2026-12-25T06:43:50Z.
+# - Both historical URLs return HTTP 403 AccessDenied when tested during closeout.
+# - An uncommitted 12:40 probe URL (never committed) expired 2026-12-25T07:20:35Z.
+# Current evidence strips URL query strings; probe-sources.mjs was fixed. History
+# is preserved without force-push because the signatures are expired and the
+# target is a public HDX dataset object. See docs/PRE-BUILD-FINAL-CLOSEOUT.md.
 ab6f09b4d6efe5be5d0514b927ad9f923a63b147:docs/research/evidence/api-probe-latest.json:aws-access-token:288
 004bc65627a9dc79201c528e2e835d030f8eaacd:docs/research/evidence/api-probe-latest.json:aws-access-token:288

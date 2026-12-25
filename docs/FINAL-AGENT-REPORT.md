@@ -125,7 +125,7 @@ Values below combine the 25 December 2026 source probes (latest main probe 13:17
 | Mobile/tablet/desktop visual testing | **Not run — no UI** | 360/390/768/1366/1920 checks planned Day 3–6 |
 | Accessibility (axe, keyboard) | **Not run — no UI** | Planned Day 3 onward |
 | Performance (Lighthouse) | **Not run — no UI** | Budgets defined in architecture |
-| Security review of app | **Pre-build repo audit passed after remediation** | Gitleaks found one historical temporary HDX presigned URL (expired 2026-12-25 07:20:35 UTC); probe now strips URL query strings, current tree clean, history clean with documented `.gitleaksignore`; no Keenable key/FFWC header in repo; app-bundle/as-built checks still due Day 6 |
+| Security review of app | **Pre-build repo audit passed after remediation** | Gitleaks found one historical temporary HDX presigned URL pattern in commits `004bc65` (expired 2026-12-25T05:45:48Z) and `ab6f09b` (expired 2026-12-25T06:43:50Z); both return 403 AccessDenied at closeout. Probe now strips URL query strings, current tree clean, history clean with documented `.gitleaksignore`; no Keenable key/FFWC header in repo; app-bundle/as-built checks still due Day 6 |
 
 No green checkmark is claimed for any test that has not actually run.
 
@@ -154,7 +154,7 @@ No green checkmark is claimed for any test that has not actually run.
 10. **No hosting authorisation yet.** Vercel/Cloudflare login is an owner action; repo is private; no public URL/live proxy.
 11. **No demo video and no submission-form access;** both depend on owner/platform actions on Day 7.
 12. **Telegram poll and community voting** are genuine participation/outcome items; not done and cannot be simulated or counted as earned.
-13. **Security finding (resolved/expired):** gitleaks found one temporary HDX/S3 presigned download URL stored in probe `finalUrl` in commits `004bc65` and `ab6f09b` (path `docs/research/evidence/api-probe-latest.json`). The signature expired 2026-12-25 07:20:35 UTC (~2h lifetime). Probe was fixed to strip URL queries, current evidence is clean, `.gitleaksignore` documents the two expired historical fingerprints, and history was not force-pushed. Current tree + history scans pass. No Keenable key or FFWC internal header value exists in repo/history.
+13. **Security finding (expired/accepted):** gitleaks found temporary HDX/S3 presigned download URLs stored in probe `finalUrl` in commits `004bc65` and `ab6f09b` (path `docs/research/evidence/api-probe-latest.json`). The committed URLs expired **2026-12-25T05:45:48Z** (`004bc65`) and **2026-12-25T06:43:50Z** (`ab6f09b`); both return HTTP 403 AccessDenied at closeout. Probe was fixed to strip URL queries, current evidence is clean, `.gitleaksignore` documents the two expired historical fingerprints, and history was not force-pushed (rewrite not necessary). Current tree + history scans pass. No Keenable key, other credentials or FFWC internal header value exists in repo/history. Full disposition: `docs/PRE-BUILD-FINAL-CLOSEOUT.md`.
 14. **Dependency pitfalls identified:** TS 6.0.3 (not 7.x) for typescript-eslint `<6.1.0`; `react-router` v8 only, DOM APIs from `react-router/dom`, Node >=22.22.0; explicit `react-is`; required Workbox peers; skip `@vercel/node`. Actual install/build/browser behaviour still needs Day 1 verification.
 15. **Keenable MCP** is global OpenCode research tooling, not a product dependency; key lives in `~/.config/opencode/secrets/keenable-api-key`, outside the repo. Removing the file disconnects the MCP.
 
@@ -260,6 +260,7 @@ No green checkmark is claimed for any test that has not actually run.
    - After submission: run 90-day validation; only send FFWC email if owner approves, and add river data only with written terms/docs.
 ---
 
-**Audit 02 report:** [PRE-BUILD-AUDIT-02.md](PRE-BUILD-AUDIT-02.md) — detailed findings, evidence, changed files, commits, residual risks and owner actions.
+**Audit 02 report:** [PRE-BUILD-AUDIT-02.md](PRE-BUILD-AUDIT-02.md) — detailed findings, evidence, changed files, commits, residual risks and owner actions.  
+**Final closeout:** [PRE-BUILD-FINAL-CLOSEOUT.md](PRE-BUILD-FINAL-CLOSEOUT.md) — exact COD-AB count reconciliation, SEC-01 disposition, final CAP state-machine test spec, build-readiness confirmation and final commits. This is the last pre-build document; next milestone is implementation on 1 January 2027.
 
 *End of pre-build report. The next report must be based on the built, tested and deployed application; no planned item above should be upgraded to “done” without command output, browser evidence or a verified URL.*

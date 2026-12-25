@@ -4,7 +4,8 @@
 **Competition deadline:** 7 January 2027, 11:59 PM Asia/Dhaka  
 **Internal code freeze:** 7 January 2027, 6:00 PM Asia/Dhaka  
 **Team:** one developer  
-**Status today:** pre-build research, live API audit, architecture and design complete. No product feature code has been written, respecting the competition rule against building before 1 January 2027.
+**Status today:** pre-build research, live API audit, architecture and design complete; Pre-Build Final Closeout done (25 Dec 2026). No product feature code has been written, respecting the competition rule against building before 1 January 2027.  
+**Final closeout companions:** [build-readiness.md](../delivery/build-readiness.md) (final seven-day confirmation, P0/P1/P2 priorities, Node 24 readiness, deployment access, probe/test commands, emergency fallbacks) · [cap-state-machine-test-spec.md](../delivery/cap-state-machine-test-spec.md) (CAP-SM-01…27) · [PRE-BUILD-FINAL-CLOSEOUT.md](../PRE-BUILD-FINAL-CLOSEOUT.md).
 
 ## 1. Scope lock
 
@@ -93,7 +94,7 @@ Tasks:
 3. Open-Meteo air adapter + AQI bands + signal rule + tests.
 4. USGS adapter (global weekly + regional 90-day) + tests (bad feature skipped, ms timestamps, distance helper).
 5. `server/bmdCapCore.ts`, CAP/RSS schemas, XML parsing with **both `en-us` and `bn-bd` info blocks**, `primaryInfoLanguage` selection, `msgType`/`status`/`scope`/`references` normalisation, limits/allow-lists, partial-detail rule, handler tests with recorded real RSS + CAP fixtures (per-info polygons 71/313/1/14/106, not doubled); Vite dev middleware + `api/bmd-cap.ts` (typed with `@types/node`, no `@vercel/node`); verify locally and (if deployed) on preview.
-6. Implement `features/alerts/capState.ts` (`classifyCapFeed`, `resolveCapAlerts`) with the full state matrix and unit tests (bilingual, Update/Cancel references, expiry boundaries, feed stale/offline/error/empty, active_confirmed vs active_unverified, no false all-clear).
+6. Implement `features/alerts/capState.ts` (`classifyCapFeed`, `resolveCapAlerts`) with the full state matrix and unit tests per [cap-state-machine-test-spec.md](../delivery/cap-state-machine-test-spec.md) CAP-SM-01…CAP-SM-27 (bilingual, Update/Cancel references incl. out-of-feed/missing references → reference-incomplete Update never confirmed, conflicting duplicate quarantine, expiry boundaries, feed stale/offline/error/empty, active_confirmed vs active_unverified, no false all-clear).
 7. React Query hooks for all providers, query keys, stale/refetch intervals, freshness helper + tests, manual refresh throttle, last-good snapshot persistence + tests (CAP snapshot re-resolved at render; never treated as confirmed).
 8. First live browser verification of direct providers and proxy; record real console/network results.
 9. Data-source registry/descriptors with licences and limitations (used by `/sources`); include FFWC link-out, GloFAS rejected note and BMD CAP latest-five limitation.

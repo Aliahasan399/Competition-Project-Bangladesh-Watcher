@@ -521,7 +521,9 @@ export interface CapResolution {
   expiredRecent: ResolvedCapAlert[];     // sent/effective within 30 days; neutral bulletin style
   superseded: ResolvedCapAlert[];
   cancelled: ResolvedCapAlert[];
-  dataQuality: Array<{ alertId: string; state: 'non_public' | 'timing_unknown'; reason: string }>;
+  ambiguousDuplicates: ResolvedCapAlert[];   // same CAP id repeated with conflicting content; never active
+  unresolvedReferences: Array<{ referencedIdentifier: string; referencedBy: string; messageType: CapMessageType }>; // Update/Cancel reference points outside latest-five/unknown id; no state change applied
+  dataQuality: Array<{ alertId: string; state: 'non_public' | 'timing_unknown' | 'missing_primary_info' | 'ambiguous_duplicate'; reason: string }>;
 }
 
 export function resolveCapAlerts(input: {
@@ -533,20 +535,22 @@ export function resolveCapAlerts(input: {
 
 **Algorithm (order matters; pure and clock-driven at render time):**
 
-1. If `feedStatus` is `unavailable`, return empty arrays (data layer shows unavailable state, never “0 active”). If `empty_feed`, return empty active arrays (UI shows anomaly + BMD link).
-2. Build supersede/cancel sets from `references`: for every alert with `messageType === 'update'`, each referenced identifier in `alerts` is marked `superseded`; for `messageType === 'cancel'`, each referenced identifier is marked `cancelled`. References to alerts outside the latest five have no effect in-app (documented limitation). A cancel message itself is never an emergency item.
-3. For each alert in feed order:
+1. If `feedStatus` is `unavailable`, return empty arrays (data layer shows unavailable state, never “0 active”). If `empty_feed`, return empty active arrays + warning (UI shows anomaly + BMD link).
+2. **Duplicate ids:** group alerts by `id`. If a group has multiple alerts, compare a deterministic hash of normalized semantic content (`messageType,status,scope,sentAt,references,infos` incl. areas). Exact duplicates → keep the first, drop the rest. Conflicting duplicates → every copy goes to `ambiguousDuplicates`/`dataQuality` (`ambiguous_duplicate`) and **never** active/upcoming/expired-emergency; add warning. If an Update/Cancel references an ambiguous id, record it in `unresolvedReferences`; do not pick a copy or change ambiguous state.
+3. **Reference resolution (safe, non-speculative):** build `idsInFeed` from deduplicated alerts. For every unique alert with `messageType === 'update'` or `'cancel'`, inspect each `references[].identifier`: if it matches an in-feed alert id, mark that target `superseded` (Update) or `cancelled` (Cancel). If it does **not** match any in-feed alert id (older than the latest-five window, partial/unknown, or ambiguous), push `{ referencedIdentifier, referencedBy: alert.id, messageType }` to `unresolvedReferences` and change **no** item state. A reference never applies to a different alert, name or partial source id. Never infer that an older out-of-feed alert is inactive; never infer that it is active; keep the “latest five only — check BMD CAP page” caveat. A Cancel message itself is never an emergency item. **An Update can be `active_confirmed` only when it has at least one reference and every referenced identifier resolves to a unique, non-ambiguous alert inside the current feed.** If an Update has zero references or any unresolved reference, it is reference-incomplete: it may never be confirmed; when its own status/scope/timing are otherwise active-valid and the feed is live, place it in `active_unverified` with an unresolved-reference caveat + BMD CAP link (no confirmed count, no polygons). Never promote an uncertain Update to confirmed.
+4. For each unique alert in feed order (after dedupe and ambiguous quarantine):
    - `messageType === 'cancel'` → `cancelled` bucket (if it references in-feed items, those items were already put there by step 2).
    - `messageType` is `ack`/`error`/`unknown`, or `status !== 'actual'`, or `scope !== 'public'` → `dataQuality` (`non_public`); never active.
    - alert id in superseded set → `superseded`; alert id in cancelled set → `cancelled`.
-   - primary info missing / event empty → `dataQuality` (`timing_unknown`-class parse issue; reason `missing_primary_info`); never active.
+   - primary info missing / event empty (including `detailStatus: 'partial'`) → `dataQuality` (`missing_primary_info`); never active/upcoming/emergency.
    - Parse `effectiveAt` and `expiresAt` from the primary info. If either missing/invalid, or `expiresAt <= effectiveAt` → `dataQuality` (`timing_unknown`); never active.
    - If `now >= expiresAt` → `expiredRecent` only when `sentAt`/`effectiveAt` is within 30 days; else drop.
    - If `now < effectiveAt` → `upcoming` (valid future window; no active count/polygon).
-   - Else (`effectiveAt <= now < expiresAt`): if `feedStatus === 'live'` → `active_confirmed`; if `feedStatus` is `aging`/`stale`/`offline`/`error` → `active_unverified`.
-4. Only `messageType` `alert` or `update` can reach active/upcoming/expired buckets. `upcoming` is only valid when `expiresAt > effectiveAt` (already checked).
-5. Feed freshness: `fresh <= 6 min`, `aging <= 20 min`, `stale > 20 min`; offline/fetch error forces stale/error regardless of age. `lastBuildDate` is not used for freshness.
-6. Client React Query key `['bmd-cap']`; staleTime 5 min; refetchInterval 5 min; service worker NetworkOnly. Whenever CAP data or `now` changes (at least when crossing effective/expiry boundaries), call `resolveCapAlerts` again. Stored offline snapshots never skip these rules.
+   - Else (`effectiveAt <= now < expiresAt`): if `feedStatus === 'live'` and the alert is **not** a reference-incomplete Update → `active_confirmed`; if `feedStatus` is `aging`/`stale`/`offline`/`error` **or** the alert is an Update with zero references or any unresolved reference → `active_unverified`.
+5. Only `messageType` `alert` or `update` can reach active/upcoming/expired buckets. `upcoming` is only valid when `expiresAt > effectiveAt` (already checked).
+6. Feed freshness: `fresh <= 6 min`, `aging <= 20 min`, `stale > 20 min`; offline/fetch error forces stale/error regardless of age. `lastBuildDate` is not used for freshness.
+7. Client React Query key `['bmd-cap']`; staleTime 5 min; refetchInterval 5 min; service worker NetworkOnly. Whenever CAP data or `now` changes (at least when crossing effective/expiry boundaries), call `resolveCapAlerts` again. Stored offline snapshots never skip these rules.
+8. **Safety invariant:** `activeConfirmed` may contain only items that are unique, non-ambiguous, Actual, Public, Alert/Update (and for Update: `references.length > 0` with every reference resolved to a unique non-ambiguous in-feed alert), primary-info complete, timing-valid and strictly within `[effectiveAt, expiresAt)`, not superseded/cancelled, while `feedStatus === 'live'`. Every other/uncertain record is excluded from `activeConfirmed`, never counted as confirmed and never drawn as an active polygon.
 
 **Mandatory UI/state copy**
 
@@ -555,6 +559,7 @@ export function resolveCapAlerts(input: {
 | `feedStatus === 'live'` and `activeConfirmed.length === 0` | “BMD CAP ফিডের সর্বশেষ ৫টি আইটেমের মধ্যে সক্রিয় সতর্কতা পাওয়া যায়নি।” + “এটি পুরো দেশে কোনো সতর্কতা নেই এমন নিশ্চয়তা নয় — BMD CAP-এর পূর্ণ তালিকা দেখুন।” + link. Never green all-clear. |
 | `activeConfirmed.length > 0` | Count is scoped: “{n}টি সক্রিয় BMD সতর্কতা (CAP ফিডের সর্বশেষ ৫টির মধ্যে)”. Polygons drawn only for these, only while `live`. |
 | `aging`/`stale`/`offline`/`error` with temporally active items | “সর্বশেষ সফল যাচাই অনুযায়ী সক্রিয় থাকতে পারে, তবে ফিড এখন যাচাইকৃত নয়।” No confirmed count, no polygons. Show last fetch time. |
+| `live` feed with an `Update` that has zero references or unresolved/out-of-feed references | “হালনাগাদ বার্তার আগের রেফারেন্স সম্পূর্ণ যাচাই করা যায়নি — এটি নিশ্চিত সক্রিয় সতর্কতা হিসেবে গণনা করা হচ্ছে না। BMD CAP পেজে দেখুন।” Item appears as `active_unverified`: no confirmed count, no polygons, no inference about the older out-of-feed message. |
 | `error` with snapshot | Error notice + “সর্বশেষ সংরক্ষিত তথ্য, যাচাই করা যায়নি” + retry + BMD link. |
 | `unavailable` | Honest unavailable state + BMD link; never “0 active”. |
 | `empty_feed` | “BMD CAP ফিড খালি এসেছে — সতর্কতা নেই বলা যাচ্ছে না” + BMD link. |
@@ -651,6 +656,7 @@ buildTimeline(input: {
 6. Apply range filter to `issuedAt`: `24h` = now − 24 h, `7d`, `30d`, `all`.
 7. Chip counts are computed **before** the type filter but **after** the range filter. Official active count is `resolution.activeConfirmed.length` (scope wording: among latest 5 CAP items); unverified items are counted separately/labelled, never added into confirmed active count.
 8. **No-all-clear rule:** if CAP is healthy and `activeConfirmed.length === 0`, show the scoped latest-five message + caveat + BMD link. Fetch error without snapshot must never render an empty timeline as if no alerts existed.
+9. **Reference-incomplete Updates:** `msgType='update'` with zero references or with any unresolved/out-of-feed/ambiguous reference is never `activeConfirmed`; when its own status/scope/timing are active-valid on a live feed it appears in `activeUnverified` with no confirmed count/polygons and the BMD CAP caveat. References to out-of-feed ids never change any state. Full final spec: [cap-state-machine-test-spec.md](../delivery/cap-state-machine-test-spec.md).
 
 ### 6.2 Timeline UI labels
 
@@ -697,5 +703,5 @@ buildTimeline(input: {
 - URLs outside allowed hosts are replaced/omitted; no upstream URL fetched from untrusted input.
 - Response headers: `Cache-Control`, `X-Content-Type-Options`.
 - `classifyCapFeed` covers live/aging/stale/offline/error/unavailable/empty_feed boundaries at 6 and 20 minutes and missing `lastBuildDate` (not stale by itself).
-- `resolveCapAlerts` tests: current real feed (5 expired, 0 active_confirmed, no polygons); active Alert with live feed → confirmed; active Alert with aging/stale/offline/error feed → active_unverified (no confirmed count/polygons); future effectiveAt → upcoming; expiresAt <= effectiveAt → timing_unknown; missing/invalid effectiveAt or expiresAt → timing_unknown (never active); status Exercise/Test/Draft/System → non_public; scope Restricted/Private → non_public; msgType Cancel/Ack/Error → cancelled/non_public; Update referencing an in-feed alert supersedes the old one; Cancel referencing an in-feed alert cancels it even if its own expiry is future; reference to identifier outside feed has no effect; clock crossing expiry moves active→expired at render time; expired older than 30 days dropped; latest-five copy never says no warnings exist nationwide.
+- `resolveCapAlerts` tests (full final specification in [cap-state-machine-test-spec.md](../delivery/cap-state-machine-test-spec.md), IDs CAP-SM-01…CAP-SM-27): current real feed (5 expired, 0 active_confirmed, no polygons); active Alert with live feed → confirmed; active Alert with aging/stale/offline/error feed → active_unverified (no confirmed count/polygons); future effectiveAt → upcoming; expiresAt <= effectiveAt → timing_unknown; missing/invalid effectiveAt or expiresAt → timing_unknown (never active); status Exercise/Test/Draft/System → non_public; scope Restricted/Private → non_public; msgType Cancel/Ack/Error → cancelled/non_public; Update referencing in-feed alert(s) with all references resolved and own fields valid on live feed → old target superseded and Update confirmed normally; Update with zero references or any unresolved/out-of-feed/ambiguous reference → reference-incomplete, never confirmed, active_unverified on live feed (no polygons/count); Cancel referencing an in-feed alert cancels it even if its own expiry is future; Update/Cancel reference to identifier outside latest-five → unresolvedReferences, no state change, never inferred; conflicting duplicate same id → ambiguousDuplicates, never active; exact duplicates deduped once; partial/missing info → missing_primary_info, never active; clock crossing expiry moves active→expired at render time; expired older than 30 days dropped; latest-five copy never says no warnings exist nationwide.
 - `buildTimeline` dedupes, filters and counts correctly for empty-feed anomaly, expired-only feed, confirmed active + regional quake + AQ signal, active_unverified item, cancelled/superseded items excluded, flood-filter FFWC state, category/range counts consistent, bilingual `originalEnglish` populated.

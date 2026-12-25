@@ -309,7 +309,8 @@ Three families, woff2 only, `font-display: swap`. Preload only the variable Bang
 | CAP feed aging/stale/offline | সর্বশেষ সফল যাচাই অনুযায়ী সক্রিয় থাকতে পারে, তবে ফিড এখন যাচাইকৃত নয়। CAP ফিডের সর্বশেষ যাচাই: {সময়}। |
 | Feed error (snapshot exists) | BMD CAP সতর্কতা এখন যাচাই করা যাচ্ছে না। সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে, যা পুরোনো হতে পারে; সরাসরি BMD CAP পেজে দেখুন। |
 | Feed unavailable (no snapshot) | BMD CAP সতর্কতা এখন পাওয়া যাচ্ছে না। সরাসরি BMD CAP পেজে দেখুন। |
-| CAP unverified active | সর্বশেষ যাচাই অনুযায়ী সক্রিয় — ফিড এখন যাচাইকৃত নয়; মানচিত্রে এলাকা দেখানো হচ্ছে না। |
+| CAP unverified active (stale/offline/error) | সর্বশেষ যাচাই অনুযায়ী সক্রিয় — ফিড এখন যাচাইকৃত নয়; মানচিত্রে এলাকা দেখানো হচ্ছে না। |
+| CAP reference-incomplete Update (live feed) | হালনাগাদ বার্তার আগের রেফারেন্স সম্পূর্ণ যাচাই করা যায়নি — এটি নিশ্চিত সক্রিয় সতর্কতা হিসেবে গণনা করা হচ্ছে না; মানচিত্রে এলাকা দেখানো হচ্ছে না। BMD CAP পেজে দেখুন। |
 | CAP feed empty (0 RSS items) | BMD CAP ফিড খালি এসেছে — সতর্কতা নেই বলা যাচ্ছে না। সরাসরি BMD CAP পেজে দেখুন। |
 | Weather model note | পূর্বাভাস ও বর্তমান মান মডেলভিত্তিক; স্থানীয় স্টেশনের সরাসরি পাঠ নয়। |
 | Air model note | CAMS global মডেলের প্রায় ৪৫ কিমি গ্রিড; স্থানীয় মনিটরিং স্টেশনের পাঠ নয়। |

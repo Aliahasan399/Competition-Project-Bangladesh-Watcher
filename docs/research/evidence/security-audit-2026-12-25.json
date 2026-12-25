@@ -1,56 +1,102 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "auditDateUtc": "2026-12-25",
   "auditDateDhaka": "2026-12-25",
-  "scope": "Local repository working tree and full local Git history of Aliahasan399/Competition-Project-Bangladesh-Watcher (before/after Audit 02 docs; no application code exists yet).",
+  "closeoutDateDhaka": "2026-12-25",
+  "scope": "Local repository working tree and full local Git history of Aliahasan399/Competition-Project-Bangladesh-Watcher; repository remains PRIVATE. No application code exists during this audit.",
   "tooling": {
     "gitleaks": "8.30.1",
-    "gitleaksConfig": "default rules + custom rules: keenable-api-key (keen_ + 60+ chars), ffwc-internal-header-value (literal assignment to x-ffwc-internal-key)",
-    "redaction": "100% (no secret values recorded in reports or this evidence file)",
+    "gitleaksConfig": ".gitleaks.toml — default rules + custom rules: keenable-api-key (keen_ + 60+ chars), ffwc-internal-header-value (literal assignment to x-ffwc-internal-key)",
+    "gitleaksIgnore": ".gitleaksignore — exactly two historical fingerprints for SEC-01 (expired presigned URL), documented with no secret values",
+    "redaction": "100% (--redact; no secret values recorded in reports or this evidence file)",
     "git": "2.55.0.windows.3",
     "otherChecks": [
       "git branch -a / for-each-ref / tag -l / stash list",
       "git status --short --ignored",
       "git log --all history + author/date inspection",
       "git rev-list --objects --all size listing",
+      "git show <commit>:docs/research/evidence/api-probe-latest.json for old presigned URLs (values not printed)",
+      "added-line regex scan over all commits for AWS key ids, presigned query, GitHub tokens, sk- keys, Keenable key, FFWC header literal, private key blocks",
       "git log --all -p regex for keen_[A-Za-z0-9_]{40,}",
-      "git log --all --name-only search for env/secret/token/credential/opencode config names"
+      "git log --all --name-only search for env/secret/token/credential/opencode config names",
+      "HTTP GET test of expired historical presigned URLs (returned 403 AccessDenied)"
     ]
   },
-  "repositoryStateBeforeAudit02DocsCommit": {
+  "repositoryState": {
     "branch": "main",
-    "remote": "https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher.git (no credentials in URL; repo PRIVATE on GitHub)",
+    "remote": "https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher.git (no credentials in URL; private on GitHub)",
     "branches": ["refs/heads/main", "refs/remotes/origin/main"],
     "tags": [],
     "stashes": [],
-    "commitsBeforeAudit02": ["cb557e9", "004bc65", "7dedc32", "ab6f09b"],
-    "audit02ToolingCommit": "90432dd",
-    "trackedFilesBeforeAudit02DocsCommit": 29,
+    "historyCommits": ["cb557e9", "004bc65", "7dedc32", "ab6f09b", "90432dd", "c51b44b"],
     "envFilesTracked": [],
     "opencodeOrMcpConfigFilesTracked": [],
     "ignoredFilesPresent": [],
     "largestHistoryObjectBytes": "about 44 KB (docs/research/evidence/api-probe-latest.json); no large archives committed"
   },
+  "findingsSummary": {
+    "currentTreeFindings": 0,
+    "historicalFindings": 1,
+    "expiredAcceptedFindings": 1,
+    "explicitlyIgnoredFingerprints": [
+      "ab6f09b4d6efe5be5d0514b927ad9f923a63b147:docs/research/evidence/api-probe-latest.json:aws-access-token:288",
+      "004bc65627a9dc79201c528e2e835d030f8eaacd:docs/research/evidence/api-probe-latest.json:aws-access-token:288"
+    ],
+    "otherCredentialFindingsInHistory": 0
+  },
   "findings": [
     {
       "id": "SEC-01",
       "rule": "aws-access-token (gitleaks default)",
-      "classification": "Temporary presigned object-storage URL, not a durable AWS secret key",
+      "classification": "Temporary presigned object-storage URL (AWS SigV4 query auth with temporary ASIA access key + session token), not a durable IAM access key",
       "file": "docs/research/evidence/api-probe-latest.json",
       "linesInOldCommits": 288,
-      "commits": ["004bc65", "ab6f09b"],
-      "cause": "probe-sources.mjs stored response.url (finalUrl) for the HDX XLSX download; HDX redirected to a presigned S3 URL whose query contained a temporary access key id, signature and security token.",
+      "commits": [
+        {
+          "commit": "004bc65",
+          "expiresEpoch": 1798177548,
+          "expiresUtc": "2026-12-25T05:45:48Z",
+          "expired": true,
+          "httpGetAtCloseout": 403,
+          "httpErrorCode": "AccessDenied"
+        },
+        {
+          "commit": "ab6f09b",
+          "expiresEpoch": 1798181030,
+          "expiresUtc": "2026-12-25T06:43:50Z",
+          "expired": true,
+          "httpGetAtCloseout": 403,
+          "httpErrorCode": "AccessDenied"
+        }
+      ],
+      "uncommittedWorkingTreeInstance": {
+        "observedDuring": "Audit 02 working probe at ~12:40 +06:00",
+        "expiresEpoch": 1798183235,
+        "expiresUtc": "2026-12-25T07:20:35Z",
+        "everCommitted": false,
+        "note": "Regenerated evidence before sanitization fix; removed by stripUrlQuery and overwritten by sanitized evidence."
+      },
+      "cause": "probe-sources.mjs stored response.url (finalUrl) for the HDX XLSX download; HDX redirected to a presigned S3 URL whose query contained AWSAccessKeyId, Signature, x-amz-security-token and Expires.",
       "secretValuesRecordedHere": false,
-      "credentialLifetime": "Short-lived presigned URL; its Expires epoch decoded to 2026-12-25T07:20:35Z (about 2 hours after issue). By the time of the audit and report (07:26Z and later) it was already expired.",
-      "status": "Resolved for current tree; history preserved without force-push because the token is expired",
+      "historicalUrlAccessAtCloseout": "HTTP GET returned 403 AccessDenied for both committed URLs; object no longer accessible via either historical URL.",
+      "objectMetadataAssessment": {
+        "host": "s3.us-east-1.amazonaws.com",
+        "objectPath": "/hdx-production-filestore/resources/a71eb301-7447-41d0-8f08-202d83e6432e/bgd_admin_boundaries.xlsx",
+        "containsConfidentialObjectMetadata": false,
+        "reason": "The path/query expose only a public HDX dataset resource key (COD-AB XLSX) and temporary request-signing parameters. No personal data, private bucket names beyond the public HDX filestore URL already present in HDX metadata, customer metadata, or durable keys are present. The query credentials are the sensitive part of the URL and are expired."
+      },
+      "status": "Expired; accepted for preserved history; removed from current tree",
       "remediation": [
         "Added stripUrlQuery() in scripts/probe-sources.mjs so recorded finalUrl never includes query strings or fragments.",
         "Regenerated docs/research/evidence/api-probe-latest.json; current evidence contains no query strings or presigned parameters.",
         "Verified gitleaks dir scan on current tree: no leaks.",
-        "Added .gitleaksignore with the two historical fingerprints and a comment explaining expiry + why history was not rewritten.",
-        "Verified gitleaks git scan across --all commits with .gitleaksignore: no leaks."
+        "Added .gitleaksignore with the two historical fingerprints and expiry/why-history-preserved comment; added reproducible .gitleaks.toml.",
+        "Verified gitleaks git scan across --all commits with .gitleaksignore: no leaks.",
+        "Verified both historical URLs return 403 AccessDenied at closeout."
       ],
-      "residualRisk": "Low: expired ephemeral signature remains in private GitHub history until/unless the owner rewrites history; rewriting is not recommended because no active credential is exposed. If the repository is made public, the value is expired and useless."
+      "historyRewriteNecessary": false,
+      "historyRewriteRationale": "Both signatures are expired and fail with AccessDenied; target is a public HDX dataset; no durable credential or confidential object metadata is exposed; repository is private; no other credentials exist in history. Rewriting would change every commit hash and require a force-push, which is not authorized and would add risk without security benefit. Revisit only if the owner explicitly requests a clean public history rewrite.",
+      "residualRisk": "Low: expired ephemeral signatures remain in private history; useless if leaked."
     }
   ],
   "checks": {
@@ -61,13 +107,24 @@
     "privateFfwcHeaderUsedByProbes": false,
     "localPersonalPathStringsInRepo": false,
     "dangerousEvalOrChildProcessInScripts": false,
-    "gitleaksDirCurrentTree": "clean (0 findings) after sanitization and final docs",
+    "otherCredentialPatternsInHistory": {
+      "github_token": 0,
+      "github_pat": 0,
+      "openai_like_sk": 0,
+      "keenable_key": 0,
+      "ffwc_internal_header_literal": 0,
+      "private_key_block": 0,
+      "aws_access_key_id_added_lines": "only SEC-01 (1 line in 004bc65, 1 line in ab6f09b)",
+      "aws_security_token_added_lines": "only SEC-01 (1 line in 004bc65, 1 line in ab6f09b)"
+    },
+    "gitleaksDirCurrentTree": "clean (0 findings)",
     "gitleaksGitAllHistory": "clean (0 findings) after .gitleaksignore triage of expired SEC-01",
-    "customKeenableRuleAllHistory": "0 matches"
+    "command": "gitleaks dir . --config .gitleaks.toml --redact ; gitleaks git . --config .gitleaks.toml --log-opts=\"--all\" --redact"
   },
   "notes": [
-    "Git commit author name/email (Ali Ahasan <mdmasum399222@gmail.com>) is visible in public Git history by design of Git/GitHub; it is the owner's commit identity, not a leaked credential. Owner may change git config before build week if desired.",
+    "Git commit author name/email (Ali Ahasan <mdmasum399222@gmail.com>) is visible in Git history as normal commit metadata; it is the owner's commit identity, not a leaked credential.",
     "The Keenable API key was provided by the owner in chat and stored only in the local OpenCode secrets file; it is not committed, not in global config plaintext, and not referenced with a literal in the repo.",
-    "Re-run gitleaks after every build-week push and before making the repository public."
+    "Re-run gitleaks current tree + full history after every build-week push and before making the repository public.",
+    "No force-push, history rewrite or public visibility change was performed. Repository remains private."
   ]
 }

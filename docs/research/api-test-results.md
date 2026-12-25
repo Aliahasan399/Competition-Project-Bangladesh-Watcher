@@ -1,6 +1,7 @@
 # Live API Test Results — 25 December 2026
 
 **Run timestamp:** 2026-12-25 11:26:27 +06:00 (Asia/Dhaka)  
+**Note on the evidence file:** this report describes the 11:26 run. `api-probe-latest.json` is overwritten by every probe run; its latest refresh on 25 Dec was 12:40:36 +06:00, with identical source statuses and counts and slightly newer model/feed numbers (e.g. 348 weekly quakes, air-quality values moved with model time).  
 **Environment:** Windows, Node.js v26.5.0, built-in `fetch`, single request per endpoint, 30-second timeout.  
 **Script:** [`scripts/probe-sources.mjs`](../../scripts/probe-sources.mjs)  
 **Raw evidence:** [`evidence/api-probe-latest.json`](evidence/api-probe-latest.json)  

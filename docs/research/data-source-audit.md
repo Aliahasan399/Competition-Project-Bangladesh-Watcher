@@ -1,7 +1,7 @@
 # Data Source Audit
 
 **Audit date:** 25 December 2026 (Asia/Dhaka)  
-**Evidence:** [api-probe-latest.json](evidence/api-probe-latest.json) · raw interpretation in [api-test-results.md](api-test-results.md)  
+**Evidence:** [api-probe-latest.json](evidence/api-probe-latest.json) · raw interpretation in [api-test-results.md](api-test-results.md). Quoted readings and event counts are from the 11:26 probe run; the evidence file is refreshed on each run (latest 12:40 +06:00) and keeps the same statuses/counts while model values move.  
 **Re-run command:** `node scripts/probe-sources.mjs`
 
 ## 1. Decision summary

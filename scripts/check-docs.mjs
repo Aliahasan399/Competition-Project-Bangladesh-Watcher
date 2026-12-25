@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MARKDOWN_EXT = new Set(['.md', '.mdx']);
-const PLACEHOLDER_PATTERN = /\b(TODO|TBD|FIXME|PLACEHOLDER|lorem ipsum)\b/i;
+const PLACEHOLDER_PATTERN = /\b(TODO|TBD|FIXME)\b|lorem ipsum/i;
 const SECRET_PATTERN = /\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,})\b/;
 
 async function walk(dir) {

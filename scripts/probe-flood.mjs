@@ -25,14 +25,78 @@ const HEADERS = {
 
 // Representative points from COD-AB `bgd_admincapitals` (x_coord, y_coord), verified 25 Dec 2026.
 const POINTS = [
-  { id: 'goalanda', nameEn: 'Goalanda', district: 'Rajbari', riverContext: 'Padma / Jamuna confluence (Goalundo Ghat)', pcode: 'BGD.003.011.002', lat: 23.7200316, lon: 89.7589328 },
-  { id: 'bhairab', nameEn: 'Bhairab', district: 'Kishoreganj', riverContext: 'Upper Meghna / Kalni', pcode: 'BGD.003.005.003', lat: 24.056768, lon: 90.9800203 },
-  { id: 'dewanganj', nameEn: 'Dewanganj', district: 'Jamalpur', riverContext: 'Jamuna / Brahmaputra', pcode: 'BGD.005.001.002', lat: 25.1648405, lon: 89.7627865 },
-  { id: 'ishwardi', nameEn: 'Ishwardi', district: 'Pabna', riverContext: 'Padma / Ganges near Hardinge Bridge', pcode: 'BGD.006.006.006', lat: 24.1287022, lon: 89.0671024 },
-  { id: 'muladi', nameEn: 'Muladi', district: 'Barishal', riverContext: 'Lower Meghna / Arial Khan delta', pcode: 'BGD.001.002.009', lat: 22.9132829, lon: 90.4108006 },
-  { id: 'ajmiriganj', nameEn: 'Ajmiriganj', district: 'Habiganj', riverContext: 'Kalni / Kushiyara haor', pcode: 'BGD.008.001.001', lat: 24.5579044, lon: 91.2361655 },
-  { id: 'chhatak', nameEn: 'Chhatak', district: 'Sunamganj', riverContext: 'Surma', pcode: 'BGD.008.003.002', lat: 25.033745, lon: 91.6618288 },
-  { id: 'sirajdikhan', nameEn: 'Sirajdikhan', district: 'Munshiganj', riverContext: 'Dhaleshwari / Ichamati', pcode: 'BGD.003.008.004', lat: 23.5729062, lon: 90.3802202 },
+  {
+    id: 'goalanda',
+    nameEn: 'Goalanda',
+    district: 'Rajbari',
+    riverContext: 'Padma / Jamuna confluence (Goalundo Ghat)',
+    pcode: 'BGD.003.011.002',
+    lat: 23.7200316,
+    lon: 89.7589328,
+  },
+  {
+    id: 'bhairab',
+    nameEn: 'Bhairab',
+    district: 'Kishoreganj',
+    riverContext: 'Upper Meghna / Kalni',
+    pcode: 'BGD.003.005.003',
+    lat: 24.056768,
+    lon: 90.9800203,
+  },
+  {
+    id: 'dewanganj',
+    nameEn: 'Dewanganj',
+    district: 'Jamalpur',
+    riverContext: 'Jamuna / Brahmaputra',
+    pcode: 'BGD.005.001.002',
+    lat: 25.1648405,
+    lon: 89.7627865,
+  },
+  {
+    id: 'ishwardi',
+    nameEn: 'Ishwardi',
+    district: 'Pabna',
+    riverContext: 'Padma / Ganges near Hardinge Bridge',
+    pcode: 'BGD.006.006.006',
+    lat: 24.1287022,
+    lon: 89.0671024,
+  },
+  {
+    id: 'muladi',
+    nameEn: 'Muladi',
+    district: 'Barishal',
+    riverContext: 'Lower Meghna / Arial Khan delta',
+    pcode: 'BGD.001.002.009',
+    lat: 22.9132829,
+    lon: 90.4108006,
+  },
+  {
+    id: 'ajmiriganj',
+    nameEn: 'Ajmiriganj',
+    district: 'Habiganj',
+    riverContext: 'Kalni / Kushiyara haor',
+    pcode: 'BGD.008.001.001',
+    lat: 24.5579044,
+    lon: 91.2361655,
+  },
+  {
+    id: 'chhatak',
+    nameEn: 'Chhatak',
+    district: 'Sunamganj',
+    riverContext: 'Surma',
+    pcode: 'BGD.008.003.002',
+    lat: 25.033745,
+    lon: 91.6618288,
+  },
+  {
+    id: 'sirajdikhan',
+    nameEn: 'Sirajdikhan',
+    district: 'Munshiganj',
+    riverContext: 'Dhaleshwari / Ichamati',
+    pcode: 'BGD.003.008.004',
+    lat: 23.5729062,
+    lon: 90.3802202,
+  },
 ];
 
 const round4 = (n) => Math.round(n * 10000) / 10000;
@@ -73,7 +137,8 @@ async function getJson(url, timeout = 30000) {
 
 function stats(values = []) {
   const numeric = values.filter((value) => typeof value === 'number' && Number.isFinite(value));
-  if (numeric.length === 0) return { count: values.length, nonNull: 0, nulls: values.length, min: null, max: null, mean: null };
+  if (numeric.length === 0)
+    return { count: values.length, nonNull: 0, nulls: values.length, min: null, max: null, mean: null };
   const sum = numeric.reduce((total, value) => total + value, 0);
   return {
     count: values.length,
@@ -138,9 +203,19 @@ async function probePoint(point) {
   const neighbors = [];
   for (const offset of offsets) {
     const result = await forecast({ latitude: offset.lat, longitude: offset.lon });
-    neighbors.push({ ...offset, status: result.status, grid: [result.summary.gridLatitude, result.summary.gridLongitude], mean: result.summary.mean, first: result.summary.first, max: result.summary.max, nulls: result.summary.nulls });
+    neighbors.push({
+      ...offset,
+      status: result.status,
+      grid: [result.summary.gridLatitude, result.summary.gridLongitude],
+      mean: result.summary.mean,
+      first: result.summary.first,
+      max: result.summary.max,
+      nulls: result.summary.nulls,
+    });
   }
-  const means = [base.summary.mean, ...neighbors.map((item) => item.mean)].filter((value) => typeof value === 'number');
+  const means = [base.summary.mean, ...neighbors.map((item) => item.mean)].filter(
+    (value) => typeof value === 'number',
+  );
   const maxMean = Math.max(...means);
   const minMean = Math.min(...means);
   const nonZero = means.filter((value) => value > 0);
@@ -153,7 +228,10 @@ async function probePoint(point) {
       minMean: minMean,
       maxMean: maxMean,
       ratioMaxToMin: minMean > 0 ? Math.round((maxMean / minMean) * 10) / 10 : null,
-      baseVsMaxRatio: typeof base.summary.mean === 'number' && maxMean > 0 ? Math.round((base.summary.mean / maxMean) * 1000) / 1000 : null,
+      baseVsMaxRatio:
+        typeof base.summary.mean === 'number' && maxMean > 0
+          ? Math.round((base.summary.mean / maxMean) * 1000) / 1000
+          : null,
       cellsBelowOnePercentOfMax: belowOnePercent,
       offsetsTested: means.length,
       nonZeroCells: nonZero.length,
@@ -186,7 +264,9 @@ function extractFfwcStation(text, stationName) {
     upazila: grab(/Upazilla:\s*(.*?)\s+Union:/i),
     waterLevelMmsl: water ? Number(water[1]) : null,
     recordedAt: water ? water[2] : null,
-    dangerLevelMmsl: block.match(/Danger Level:\s*([\d.]+)\s*mMSL/i)?.[1] ? Number(block.match(/Danger Level:\s*([\d.]+)\s*mMSL/i)[1]) : null,
+    dangerLevelMmsl: block.match(/Danger Level:\s*([\d.]+)\s*mMSL/i)?.[1]
+      ? Number(block.match(/Danger Level:\s*([\d.]+)\s*mMSL/i)[1])
+      : null,
     statusText: grab(/Status:\s*(\d+cm Below Danger Level)/i),
     trend: grab(/Trend \(Last 3-hour\):\s*(.*?)\s+Highest Water Level:/i),
     rawExcerpt: block.slice(0, 600),
@@ -197,7 +277,10 @@ async function probeFfwcLegacy() {
   const url = 'http://old.ffwc.gov.bd/';
   const started = performance.now();
   try {
-    const response = await fetch(url, { headers: { 'user-agent': HEADERS['user-agent'] }, signal: AbortSignal.timeout(30000) });
+    const response = await fetch(url, {
+      headers: { 'user-agent': HEADERS['user-agent'] },
+      signal: AbortSignal.timeout(30000),
+    });
     const html = await response.text();
     const text = textOnly(html);
     return {
@@ -209,7 +292,9 @@ async function probeFfwcLegacy() {
       httpsReachable: false,
       pageUpdatedLabel: text.match(/Updated On:\s*(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})/i)?.[1] ?? null,
       note: 'Legacy public HTML portal, HTTP only; page is marked beta and updated manually. Used only to compare station context, never ingested.',
-      stations: ['Goalondo', 'Bhairabbazar', 'Hardinge-RB', 'Bahadurabad'].map((name) => extractFfwcStation(text, name)),
+      stations: ['Goalondo', 'Bhairabbazar', 'Hardinge-RB', 'Bahadurabad'].map((name) =>
+        extractFfwcStation(text, name),
+      ),
     };
   } catch (error) {
     return { url, ok: false, error: error instanceof Error ? error.message : String(error), stations: [] };
@@ -218,7 +303,16 @@ async function probeFfwcLegacy() {
 
 async function main() {
   const now = new Date();
-  const dhaka = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(now);
+  const dhaka = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Dhaka',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(now);
   const bag = Object.fromEntries(dhaka.map((part) => [part.type, part.value]));
   const dhakaIso = `${bag.year}-${bag.month}-${bag.day}T${bag.hour}:${bag.minute}:${bag.second}+06:00`;
 
@@ -228,10 +322,14 @@ async function main() {
     model: 'GloFAS v4 via Open-Meteo Global Flood API',
     variableUnit: 'river_discharge = m³/s (modeled daily river discharge, not water level)',
     documentedSpatialResolution: '0.05° (~5 km), daily',
-    documentedForecastLengths: 'GloFAS v4 forecast 30 days, seasonal 7 months; API forecast_days default 92, documented max 210; historical from 1984 per docs',
-    timezoneWarning: 'Docs advise timezone=GMT to preserve original model dates; positive offsets select previous UTC day value.',
-    cellSelectionWarning: 'Docs: at 5 km resolution the closest river might not be selected correctly; varying coordinates by 0.1° can help.',
-    licence: 'Open-Meteo API data CC BY 4.0; free API non-commercial only (10k/day, 5k/hour, 600/min); commercial requires paid plan; GloFAS/Copernicus attribution required',
+    documentedForecastLengths:
+      'GloFAS v4 forecast 30 days, seasonal 7 months; API forecast_days default 92, documented max 210; historical from 1984 per docs',
+    timezoneWarning:
+      'Docs advise timezone=GMT to preserve original model dates; positive offsets select previous UTC day value.',
+    cellSelectionWarning:
+      'Docs: at 5 km resolution the closest river might not be selected correctly; varying coordinates by 0.1° can help.',
+    licence:
+      'Open-Meteo API data CC BY 4.0; free API non-commercial only (10k/day, 5k/hour, 600/min); commercial requires paid plan; GloFAS/Copernicus attribution required',
   };
 
   const points = [];
@@ -243,13 +341,27 @@ async function main() {
     ['forecast-default-92', { ...goalandaMain }],
     ['forecast-documented-max-210', { ...goalandaMain, forecast_days: 210 }],
     ['forecast-over-documented-220', { ...goalandaMain, forecast_days: 220 }],
-    ['forecast-ensemble-stats-30', { ...goalandaMain, forecast_days: 30, daily: 'river_discharge,river_discharge_mean,river_discharge_median,river_discharge_max,river_discharge_min,river_discharge_p25,river_discharge_p75' }],
+    [
+      'forecast-ensemble-stats-30',
+      {
+        ...goalandaMain,
+        forecast_days: 30,
+        daily:
+          'river_discharge,river_discharge_mean,river_discharge_median,river_discharge_max,river_discharge_min,river_discharge_p25,river_discharge_p75',
+      },
+    ],
     ['forecast-ensemble-members-5', { ...goalandaMain, forecast_days: 5, ensemble: 'true' }],
     ['past-5-plus-forecast-5', { ...goalandaMain, past_days: 5, forecast_days: 5 }],
     ['timezone-gmt-5', { ...goalandaMain, forecast_days: 5, timezone: 'GMT' }],
     ['timezone-dhaka-5', { ...goalandaMain, forecast_days: 5, timezone: 'Asia/Dhaka' }],
-    ['cell-selection-land-at-goalanda-capital', { latitude: POINTS[0].lat, longitude: POINTS[0].lon, forecast_days: 5, cell_selection: 'land' }],
-    ['cell-selection-sea-at-goalanda-capital', { latitude: POINTS[0].lat, longitude: POINTS[0].lon, forecast_days: 5, cell_selection: 'sea' }],
+    [
+      'cell-selection-land-at-goalanda-capital',
+      { latitude: POINTS[0].lat, longitude: POINTS[0].lon, forecast_days: 5, cell_selection: 'land' },
+    ],
+    [
+      'cell-selection-sea-at-goalanda-capital',
+      { latitude: POINTS[0].lat, longitude: POINTS[0].lon, forecast_days: 5, cell_selection: 'sea' },
+    ],
     ['historical-1984-jan', { ...goalandaMain, start_date: '1984-01-01', end_date: '1984-01-10' }],
     ['historical-1990-jun', { ...goalandaMain, start_date: '1990-06-01', end_date: '1990-06-10' }],
     ['historical-2000-jun', { ...goalandaMain, start_date: '2000-06-01', end_date: '2000-06-10' }],
@@ -271,7 +383,9 @@ async function main() {
       hasSourceTimestamp: false,
       responseKeys: json ? Object.keys(json) : [],
       dailyKeys: daily ? Object.keys(daily) : [],
-      memberKeys: daily ? Object.keys(daily).filter((key) => key.startsWith('river_discharge_member')).length : 0,
+      memberKeys: daily
+        ? Object.keys(daily).filter((key) => key.startsWith('river_discharge_member')).length
+        : 0,
     });
     details[id] = {
       request: requestParams,
@@ -287,7 +401,12 @@ async function main() {
   }
 
   // Extra check: how far the forecast stays non-null at the main-channel cell.
-  const longUrl = buildUrl({ ...goalandaMain, daily: 'river_discharge', timezone: 'GMT', forecast_days: 220 });
+  const longUrl = buildUrl({
+    ...goalandaMain,
+    daily: 'river_discharge',
+    timezone: 'GMT',
+    forecast_days: 220,
+  });
   const longResult = await getJson(longUrl);
   const longVals = longResult.json?.daily?.river_discharge ?? [];
   const longTimes = longResult.json?.daily?.time ?? [];
@@ -297,14 +416,25 @@ async function main() {
     if (typeof value === 'number' && Number.isFinite(value)) lastValid = longTimes[index];
     else if (lastValid && !firstNullAfterValid) firstNullAfterValid = longTimes[index];
   });
-  const longHorizon = { requestDays: 220, returnedDays: longVals.length, nonNull: longVals.filter((v) => typeof v === 'number').length, nulls: longVals.filter((v) => typeof v !== 'number').length, lastValidDate: lastValid, firstNullAfterLastValid: firstNullAfterValid };
+  const longHorizon = {
+    requestDays: 220,
+    returnedDays: longVals.length,
+    nonNull: longVals.filter((v) => typeof v === 'number').length,
+    nulls: longVals.filter((v) => typeof v !== 'number').length,
+    lastValidDate: lastValid,
+    firstNullAfterLastValid: firstNullAfterValid,
+  };
 
   const ffwcLegacy = await probeFfwcLegacy();
 
-  const baseBelowOnePercent = points.filter((point) => point.spread.baseVsMaxRatio !== null && point.spread.baseVsMaxRatio < 0.01).length;
+  const baseBelowOnePercent = points.filter(
+    (point) => point.spread.baseVsMaxRatio !== null && point.spread.baseVsMaxRatio < 0.01,
+  ).length;
   const baseZero = points.filter((point) => point.base.summary.mean === 0).length;
   const baseIsLocalMax = points.filter((point) => point.spread.baseVsMaxRatio === 1).length;
-  const minSpreadRatio = Math.min(...points.map((point) => point.spread.ratioMaxToMin ?? Number.POSITIVE_INFINITY));
+  const minSpreadRatio = Math.min(
+    ...points.map((point) => point.spread.ratioMaxToMin ?? Number.POSITIVE_INFINITY),
+  );
   const lowestRatio = Number.isFinite(minSpreadRatio) ? minSpreadRatio : null;
   const detailsCount = Object.keys(details).length;
   const lowCellPoints = points
@@ -316,7 +446,8 @@ async function main() {
     generatedAtUtc: now.toISOString(),
     generatedAtDhaka: dhakaIso,
     documented,
-    method: 'Requests sent with Origin header; no API key; timezone=GMT except the timezone comparison test; administrative points are COD-AB bgd_admincapitals coordinates.',
+    method:
+      'Requests sent with Origin header; no API key; timezone=GMT except the timezone comparison test; administrative points are COD-AB bgd_admincapitals coordinates.',
     points,
     details,
     longHorizon,
@@ -338,7 +469,8 @@ async function main() {
         'Response has no model issue/update timestamp, no source timestamp, no forecast run identifier and no explicit GloFAS version field; only fetchedAt is known.',
         'Historical requests for 1984 and 1990 returned null values at the tested main-channel cells though docs advertise data from 1984; 2000+ and 2022+ returned non-null values. A 210-day request returned 18 trailing nulls (last valid 2027-07-04 at the tested cell); documented max 210 was not strictly enforced (220 accepted) — do not rely on the edges.',
       ],
-      recommendation: 'Do not integrate as a live river/flood module using COD-AB representative points. Record as rejected for MVP; revisit only if a validated GloFAS river-cell catalogue and threshold methodology exist, and always label as modeled discharge, never water level.',
+      recommendation:
+        'Do not integrate as a live river/flood module using COD-AB representative points. Record as rejected for MVP; revisit only if a validated GloFAS river-cell catalogue and threshold methodology exist, and always label as modeled discharge, never water level.',
     },
   };
 
@@ -356,7 +488,9 @@ async function main() {
     );
   }
   console.log('');
-  console.log(`Details tested: ${Object.keys(details).length}; null-forecast boundary at ${lastValid}; FFWC legacy stations parsed: ${ffwcLegacy.stations.filter(Boolean).length}`);
+  console.log(
+    `Details tested: ${Object.keys(details).length}; null-forecast boundary at ${lastValid}; FFWC legacy stations parsed: ${ffwcLegacy.stations.filter(Boolean).length}`,
+  );
   console.log(`Evidence: ${OUT_FILE}`);
 }
 

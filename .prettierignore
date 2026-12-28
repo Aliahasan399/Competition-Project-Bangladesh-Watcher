@@ -1,0 +1,11 @@
+dist
+dev-dist
+coverage
+node_modules
+package-lock.json
+src/data/geography
+docs
+playwright-report
+test-results
+public/sw.js
+public/workbox-*.js

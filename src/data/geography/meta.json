@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "generatedAtDhaka": "2026-12-27T21:45:57+06:00",
+  "source": {
+    "name": "OCHA COD-AB Bangladesh (HDX cod-ab-bgd)",
+    "datasetUrl": "https://data.humdata.org/dataset/cod-ab-bgd",
+    "xlsxBytes": 137424,
+    "geojsonZipBytes": 25108816,
+    "xlsxSha256": "413aaf4d513f88e52c6f4cc377ca8f467318e84065cfc32435a05a731082ec2e",
+    "geojsonZipSha256": "3eb857e41ea4646020d018bb0d4d81d9200541acc672407230cdfa45f326c050",
+    "license": "CC BY-IGO",
+    "attribution": "Administrative boundaries and capitals: OCHA ROAP / Bangladesh Bureau of Statistics (BBS), COD-AB Bangladesh v01 (reviewed 1 June 2025), CC BY-IGO.",
+    "modifications": "Boundary geometry simplified for web display; representative points computed for units without a unique valid capital; reviewed Bangla names added for 8 divisions and 64 districts."
+  },
+  "tolerancesDegrees": {
+    "1": 0.0025,
+    "2": 0.0035
+  },
+  "counts": {
+    "total": 579,
+    "divisions": 8,
+    "districts": 64,
+    "admin3": 507,
+    "upazila": 495,
+    "cityCorporation": 12,
+    "acceptedCapitalUnits": 496,
+    "fallbackUnits": 83,
+    "fallbackMissingCapital": 78,
+    "fallbackDuplicateCapital": 5,
+    "fallbackInsideGeometry": 83,
+    "invalidSourceGeometries": 0
+  },
+  "files": {
+    "locations": {
+      "bytes": 158902
+    },
+    "divisions": {
+      "bytes": 190070,
+      "features": 8
+    },
+    "districts": {
+      "bytes": 314325,
+      "features": 64
+    }
+  },
+  "tooling": {
+    "python": "3.12",
+    "shapely": "2.2.0",
+    "geos": "3.14.1"
+  }
+}

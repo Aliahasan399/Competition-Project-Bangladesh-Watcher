@@ -80,7 +80,9 @@ async function main() {
 
     const placeholder = prose.match(PLACEHOLDER_PATTERN);
     if (placeholder) {
-      errors.push(`${relativeFile}:${lineOf(text, placeholder.index)} placeholder marker "${placeholder[0]}"`);
+      errors.push(
+        `${relativeFile}:${lineOf(text, placeholder.index)} placeholder marker "${placeholder[0]}"`,
+      );
     }
     const secret = text.match(SECRET_PATTERN);
     if (secret) errors.push(`${relativeFile}: credential-shaped string detected`);
@@ -98,7 +100,9 @@ async function main() {
     }
   }
 
-  console.log(`Checked ${markdownFiles.length} Markdown files, ${localLinks} local links, ${externalLinks} external links.`);
+  console.log(
+    `Checked ${markdownFiles.length} Markdown files, ${localLinks} local links, ${externalLinks} external links.`,
+  );
   if (errors.length > 0) {
     console.error(`FAILED with ${errors.length} issue(s):`);
     for (const error of errors) console.error(` - ${error}`);

@@ -120,8 +120,8 @@ function tag(xml, name) {
 }
 
 function tags(xml, name) {
-  return [...xml.matchAll(new RegExp(`<cap:${name}[^>]*>([\\s\\S]*?)<\\/cap:${name}>`, 'gi'))].map(
-    (match) => stripXml(match[1]),
+  return [...xml.matchAll(new RegExp(`<cap:${name}[^>]*>([\\s\\S]*?)<\\/cap:${name}>`, 'gi'))].map((match) =>
+    stripXml(match[1]),
   );
 }
 
@@ -377,7 +377,8 @@ async function probeBmdCap() {
       areaCount: tags(block, 'areaDesc').length,
       polygonCount: [...block.matchAll(/<cap:polygon>/gi)].length,
     }));
-    const englishInfo = parsedInfos.find((info) => /^en/i.test(info.language ?? '')) ?? parsedInfos[0] ?? null;
+    const englishInfo =
+      parsedInfos.find((info) => /^en/i.test(info.language ?? '')) ?? parsedInfos[0] ?? null;
     const banglaInfo = parsedInfos.find((info) => /^bn/i.test(info.language ?? '')) ?? null;
     const firstBlock = infoBlocks[0] ?? '';
     const expires = englishInfo?.expires ?? tag(xml, 'expires');
@@ -385,7 +386,11 @@ async function probeBmdCap() {
     const polygons = [...firstBlock.matchAll(/<cap:polygon>/gi)].length;
     const referencesRaw = tag(xml, 'references');
     const references = referencesRaw
-      ? [...referencesRaw.matchAll(/([^,\s]+),([^,\s]+),([^\s]+)/g)].map((match) => ({ sender: match[1], identifier: match[2], sent: match[3] }))
+      ? [...referencesRaw.matchAll(/([^,\s]+),([^,\s]+),([^\s]+)/g)].map((match) => ({
+          sender: match[1],
+          identifier: match[2],
+          sent: match[3],
+        }))
       : [];
     capDetails.push({
       title: item.title,
@@ -504,13 +509,19 @@ async function probeBmdUsf() {
     : null;
 
   return {
-    probe: compactProbe('bmd-usf-instant-alert', 'BMD / RIMES upazila forecast service', chosen?.result ?? attempts[0] ?? {}, {
-      endpoint: 'https://usf.bmd.gov.bd/api/common/instantalert/weatheralert/{param}/{date}',
-      dataType: 'official district/upazila forecast alert layer',
-      documentationFound: false,
-      corsUsableInBrowser: (chosen?.result ?? attempts[0])?.cors === '*',
-      integrationStatus: 'accessible but undocumented; not approved for MVP integration without permission review',
-    }),
+    probe: compactProbe(
+      'bmd-usf-instant-alert',
+      'BMD / RIMES upazila forecast service',
+      chosen?.result ?? attempts[0] ?? {},
+      {
+        endpoint: 'https://usf.bmd.gov.bd/api/common/instantalert/weatheralert/{param}/{date}',
+        dataType: 'official district/upazila forecast alert layer',
+        documentationFound: false,
+        corsUsableInBrowser: (chosen?.result ?? attempts[0])?.cors === '*',
+        integrationStatus:
+          'accessible but undocumented; not approved for MVP integration without permission review',
+      },
+    ),
     extracted: {
       attempts,
       dateUsed: chosen?.date ?? null,
@@ -580,8 +591,11 @@ async function probeAware() {
       }),
     );
     if (id === 'aware-home') {
-      extracted.homeLinksTo = [...new Set(result.text.match(/https:\/\/aware\.ddm\.gov\.bd\/[a-z0-9_/-]+/gi) ?? [])].slice(0, 20);
-      extracted.linksToBmdPdfSample = result.text.match(/https:\/\/mdass\.bmd\.gov\.bd\/[^"']+\.pdf/i)?.[0] ?? null;
+      extracted.homeLinksTo = [
+        ...new Set(result.text.match(/https:\/\/aware\.ddm\.gov\.bd\/[a-z0-9_/-]+/gi) ?? []),
+      ].slice(0, 20);
+      extracted.linksToBmdPdfSample =
+        result.text.match(/https:\/\/mdass\.bmd\.gov\.bd\/[^"']+\.pdf/i)?.[0] ?? null;
       extracted.usesBmdUsfEndpoints = /usf\.bmd\.gov\.bd\/api\/common\/instantalert/i.test(result.text);
     }
     if (id === 'aware-incidents') {
@@ -798,8 +812,7 @@ async function main() {
     generatedAtUtc: now.toISOString(),
     generatedAtDhaka: dhaka.iso,
     requestOriginHeader: ORIGIN,
-    note:
-      'All values are live responses captured on the timestamp above. CORS is recorded from Access-Control-Allow-Origin on a server-side request with an Origin header; full browser verification still happens in the build phase.',
+    note: 'All values are live responses captured on the timestamp above. CORS is recorded from Access-Control-Allow-Origin on a server-side request with an Origin header; full browser verification still happens in the build phase.',
     summary: {
       probes: probes.length,
       passed: probes.filter((probe) => probe.ok).length,

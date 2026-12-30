@@ -1,19 +1,23 @@
 import { XMLParser } from 'fast-xml-parser';
-import {
-  BMD_CAP_LANDING_URL,
-  type BmdCapResponse,
-  type CapAlert,
-  type CapArea,
-  type CapCertainty,
-  type CapInfoText,
-  type CapMessageType,
-  type CapPolygon,
-  type CapReference,
-  type CapScope,
-  type CapSeverity,
-  type CapStatus,
-  type CapUrgency,
-} from '../src/types/cap';
+// Type-only import: erased at compile time so the serverless function has no
+// runtime dependency on files outside api/ and server/.
+import type {
+  BmdCapResponse,
+  CapAlert,
+  CapArea,
+  CapCertainty,
+  CapInfoText,
+  CapMessageType,
+  CapPolygon,
+  CapReference,
+  CapScope,
+  CapSeverity,
+  CapStatus,
+  CapUrgency,
+} from '../src/types/cap.js';
+
+/** Must match the public landing URL in src/types/cap.ts (webUrl/capUrl fallback). */
+const BMD_CAP_LANDING_URL = 'https://cap.bmd.gov.bd/bmd-cap-alerts/';
 
 export const CAP_LIMITS = {
   rssMaxBytes: 200_000,

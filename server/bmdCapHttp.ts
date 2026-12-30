@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { CapUpstreamError, fetchBmdCap, type BmdCapFetchOptions } from './bmdCapCore';
+import { CapUpstreamError, fetchBmdCap, type BmdCapFetchOptions } from './bmdCapCore.js';
 
 function sendJson(
   res: ServerResponse,

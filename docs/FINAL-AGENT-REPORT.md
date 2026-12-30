@@ -107,7 +107,7 @@ Latest live probe: `node scripts/probe-sources.mjs` at **2026-12-30 18:36:10 +06
 | Playwright E2E | `npx playwright test` | **26 / 26 passed** (2.1 min): 15 app, 1 PWA/offline, 10 axe | `qa/final-verification/e2e-playwright.txt`, `qa/playwright-results.json` |
 | Geography | `node scripts/check-geography.mjs` | **Pass** — 43/43 checks | `qa/final-verification/geography-check.txt` |
 | Live probes | `node scripts/probe-sources.mjs` | 27 probes: 25 pass, 2 expected fails, 0 core failures | `qa/final-verification/probe-sources.txt` |
-| Docs | `node scripts/check-docs.mjs` | **Pass** — 28 Markdown files, 215 local links, 68 external links | `qa/final-verification/docs-check.txt` |
+| Docs | `node scripts/check-docs.mjs` | **Pass** — 28 Markdown files, 218 local links, 68 external links | `qa/final-verification/docs-check.txt` |
 | Consistency | `node scripts/check-consistency.mjs` | **Pass** — 158/158 checks | `qa/final-verification/consistency-check.txt` |
 | Secrets | `npm run check:security` (gitleaks dir + git `--all`) | **Clean** — no leaks found | `qa/final-verification/gitleaks.txt` |
 | Route smoke | `node scripts/qa-smoke.mjs` | 20 renders (10 routes × 1366/390): H1 present, 0 console/page errors, 0 horizontal overflow | `qa/screenshots/report.json` |

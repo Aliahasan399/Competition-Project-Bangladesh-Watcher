@@ -168,12 +168,12 @@ Raw logs are stored in [docs/qa/final-verification/](docs/qa/final-verification/
 | `npx playwright test` | **26/26 passed** (15 app flows, 1 PWA/manifest/offline, 10 axe WCAG 2.2 AA) |
 | `node scripts/check-geography.mjs` | **Pass** — 43/43 checks |
 | `node scripts/probe-sources.mjs` (30 Dec 2026) | 27 probes: 25 pass, 2 expected failures (FFWC protected 403; DoE Node TLS), **0 core failures** |
-| `node scripts/check-docs.mjs` | **Pass** — 28 Markdown files, 215 local links, 68 external links |
+| `node scripts/check-docs.mjs` | **Pass** — 28 Markdown files, 218 local links, 68 external links |
 | `node scripts/check-consistency.mjs` | **Pass** — 158/158 checks against evidence |
 | `gitleaks dir` + `gitleaks git --all` | **Clean** — no leaks found (current tree + full history) |
 | `scripts/qa-smoke.mjs` (1366×900 + 390×844, 10 paths) | 20/20 routes render with H1, 0 console/page errors, 0 horizontal overflow |
 | Extra breakpoint check (`docs/qa/screenshots/extra-checks.json`) | No overflow or console errors at 360×800, 768×1024 and 1920×1080 on `/`, `/map`, `/alerts`, `/weather`; dark overview captured |
-| Docs / consistency / secrets | `check-docs` 28 files / 215 local links / 68 external links pass; `check-consistency` 158/158; gitleaks dir + full history clean |
+| Docs / consistency / secrets | `check-docs` 28 files / 218 local links / 68 external links pass; `check-consistency` 158/158; gitleaks dir + full history clean |
 
 **E2E coverage highlights (`tests/e2e/`):** all routes + 404; mobile bottom nav/sheet at 390; location search (Bangla, aliases), selection, favourites, Escape focus restoration; default district; theme persistence + hazard visibility + clear-data dialog cancel; CAP live zero-active scoped copy + caveat + bulletin details (`lang="en"`); CAP confirmed-active fixture → count, card, enabled warning layer and exactly one extra map polygon (toggling removes it); stale CAP → no count/polygons; CAP 502 no-snapshot → unavailable; alert filters URL sync + reload + FFWC flood state; weather/air chart-table toggle and row counts; flood page no river numbers + 3 official links + helplines; earthquake filters; weather failure honesty; sources statuses/licences; PWA manifest/icons/SW/offline reload with `/api` absent from caches; axe on all 9 routes plus dark mode and picker dialog.
 

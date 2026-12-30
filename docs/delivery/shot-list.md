@@ -1,5 +1,7 @@
 # Demo Shot List — Bangladesh Watcher (60 seconds)
 
+> **Superseded for delivery (30 Dec 2026):** this pre-build planning shot list is kept for history. The final recorded demo and its scene-by-scene shot list are in [demo-shot-list.md](demo-shot-list.md) and [demo/bangladesh-watcher-demo.mp4](demo/bangladesh-watcher-demo.mp4).
+
 **Companion:** [demo-script.md](demo-script.md) · **Capture spec:** 1920×1080, 30/60 fps, clean browser profile, light theme unless noted, timezone Asia/Dhaka, locale bn-BD.  
 **Source of truth:** the running release-candidate or production app. Every shot below is a real capture.
 

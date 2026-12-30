@@ -1,66 +1,83 @@
 # Documentation Index
 
 **Project:** Bangladesh Watcher — BanglayAI BUILD EVENT #1 (2027), Problem 01  
-**Pre-build snapshot:** 25 December 2026 (Asia/Dhaka)  
-**Build window:** 1–7 January 2027
+**Status:** application built and verified locally (30 December 2026, Asia/Dhaka); deployment + demo upload + submission pending owner actions  
+**Deadline:** 7 January 2027, 11:59 PM Asia/Dhaka
 
-Start with the root [README](../README.md) for the project overview and current status. The [Final pre-build agent report](FINAL-AGENT-REPORT.md) gives the full evidence-based status, test results, risks and next actions.
+Start with the root [README](../README.md) for setup, verification results and screenshots. The [Final agent report](FINAL-AGENT-REPORT.md) (sections A–T) is the complete evidence-based record; [FINAL-SUBMISSION-CHECKLIST.md](delivery/FINAL-SUBMISSION-CHECKLIST.md) lists what remains for the owner.
 
-## Research
+## Final delivery artifacts
+
+| Document | What it contains |
+|---|---|
+| [FINAL-AGENT-REPORT.md](FINAL-AGENT-REPORT.md) | Final post-build report (A–T): implementation, data audit, tests, known issues, scoring, deployment, demo, security, traceability, commands, evidence index |
+| [delivery/FINAL-SUBMISSION-CHECKLIST.md](delivery/FINAL-SUBMISSION-CHECKLIST.md) | Current readiness gates, evidence links, blocked deployment steps, submission-form text, owner-only actions |
+| [delivery/demo-script.md](delivery/demo-script.md) | Recorded 55.07 s demo: what is shown, aligned Bangla VO + English subtitle script, contingencies, re-record/upload steps |
+| [delivery/demo-shot-list.md](delivery/demo-shot-list.md) | Shot-by-shot account of the recorded MP4 with timestamps, actions, proof points, fallback shots |
+| [delivery/demo/bangladesh-watcher-demo.mp4](delivery/demo/bangladesh-watcher-demo.mp4) | Real app footage, 1280×720, 30 fps, 55.07 s, H.264, silent (5.9 MB) |
+| [qa/final-verification/](qa/final-verification/) | Raw logs: typecheck, lint, format, unit/coverage, build, Playwright E2E, probe, geography, docs, consistency, gitleaks |
+| [qa/playwright-results.json](qa/playwright-results.json), [qa/screenshots/](qa/screenshots/) | Playwright JSON results + 20 route screenshots (1366×900 and 390×844) + demo contact/timeline sheets |
+
+## Research (pre-build, evidence refreshed 30 Dec 2026)
 
 | Document | What it answers |
 |---|---|
 | [problem-research.md](research/problem-research.md) | Why the product should exist, who needs it, priority hazards, MVP boundary, cited evidence |
 | [competitor-analysis.md](research/competitor-analysis.md) | Nine competitors/adjacent products, capability comparison, gaps and differentiation |
 | [data-source-audit.md](research/data-source-audit.md) | Provider-by-provider endpoints, cadence, auth, CORS, rate limits, licences, live tests, decisions |
-| [api-test-results.md](research/api-test-results.md) | What the 25 December live probe actually returned, field by field |
-| [api-probe-latest.json](research/evidence/api-probe-latest.json) | Machine-readable evidence from `scripts/probe-sources.mjs` |
-| [technical-risks.md](research/technical-risks.md) | Risk register (incl. GloFAS, CAP state/expiry, geography crosswalk, dependency and secret-leak risks), provider failure behaviour, security/privacy checklist |
-| [ffwc-access-request-email.md](research/ffwc-access-request-email.md) | FFWC authorised-access research findings + professional draft email (not sent) |
-| [flood-api-probe-latest.json](research/evidence/flood-api-probe-latest.json) | GloFAS/Open-Meteo Flood API live evidence (rejected for MVP) |
-| [geography-audit-latest.json](research/evidence/geography-audit-latest.json) | COD-AB vs geoBoundaries counts, capital crosswalk, missing/duplicate units, centroid failure checks |
-| [ai-research-handoff-prompts.md](research/ai-research-handoff-prompts.md) | Ready prompts for NotebookLM / ChatGPT / Claude / Gemini; none executed or claimed |
+| [api-test-results.md](research/api-test-results.md) | Field-by-field probe results from 25 December 2026 |
+| [api-probe-latest.json](research/evidence/api-probe-latest.json) | Machine-readable evidence from the latest `scripts/probe-sources.mjs` run (30 Dec 2026) |
+| [technical-risks.md](research/technical-risks.md) | Risk register, provider failure behaviour, security/privacy checklist |
+| [ffwc-access-request-email.md](research/ffwc-access-request-email.md) | FFWC authorised-access research + draft email (not sent) |
+| [flood-api-probe-latest.json](research/evidence/flood-api-probe-latest.json) | GloFAS/Open-Meteo Flood API evidence (rejected) |
+| [geography-audit-latest.json](research/evidence/geography-audit-latest.json), [geography-reconciliation-latest.json](research/evidence/geography-reconciliation-latest.json) | COD-AB counts, capital crosswalk, missing/duplicate units, 83 fallback points, centroid failure checks |
 
 ## Architecture
 
 | Document | What it answers |
 |---|---|
-| [system-architecture.md](architecture/system-architecture.md) | Stack, runtime topology, source tree, routes, state, performance, security, ADR summary |
+| [system-architecture.md](architecture/system-architecture.md) | Stack, topology, source tree, routes, state, performance, security, ADR summary |
 | [data-flow.md](architecture/data-flow.md) | Request paths, location resolution, freshness/caching, timeline assembly, offline state machine, geography pipeline |
 | [api-contracts.md](architecture/api-contracts.md) | TypeScript contracts, raw→normalised mappings, proxy spec, CAP rules, timeline builder, display rules |
-| [design-system.md](architecture/design-system.md) | "Delta Ledger" visual direction, tokens, contrast, typography, components, page wireframes, Bangla copy deck, accessibility |
-| [dependency-compatibility.md](architecture/dependency-compatibility.md) | Audit 02 package/engine/peer review, TypeScript 6 config, React Router v8 imports, Tailwind 4 Vite, PWA Workbox requirements |
-| [implementation-plan.md](architecture/implementation-plan.md) | Locked scope, day-by-day 1–7 January plan, gates, commit policy, cut rules, owner actions |
+| [design-system.md](architecture/design-system.md) | “Delta Ledger” direction, tokens, contrast, typography, components, wireframes, Bangla copy deck, accessibility |
+| [dependency-compatibility.md](architecture/dependency-compatibility.md) | Installed versions, engine/peer constraints, TypeScript 6 config, React Router 8 imports, Tailwind 4, Workbox requirements |
+| [implementation-plan.md](architecture/implementation-plan.md) | Original 1–7 January plan and gates (historical; actual delivery 27–30 Dec 2026) |
 
-## Delivery
+## Delivery & QA
 
 | Document | What it answers |
 |---|---|
-| [test-plan.md](delivery/test-plan.md) | Unit/contract/E2E/accessibility/performance/security test matrices and release criteria |
-| [execution-checklist.md](delivery/execution-checklist.md) | Tickable pre-build and daily build-week checklist |
-| [monetization-proposal.md](delivery/monetization-proposal.md) | Segments, product ladder, cost/licence constraints, pricing hypotheses, 90-day validation |
-| [demo-script.md](delivery/demo-script.md) | 60-second bilingual narration, data-state contingencies, recording/editing rules |
-| [shot-list.md](delivery/shot-list.md) | Scene-by-scene capture plan with actions, overlays and fallbacks |
-| [cap-state-machine-test-spec.md](delivery/cap-state-machine-test-spec.md) | Final CAP-SM-01…CAP-SM-27 test specification, reference-safety rules, global invariants |
-| [build-readiness.md](delivery/build-readiness.md) | Final seven-day confirmation, P0/P1/P2 priorities, Node 24 readiness, deployment access, probe/test commands, emergency fallbacks |
-| [submission-checklist.md](delivery/submission-checklist.md) | Fixed submission fields, release checks, owner actions, final 30-minute verification |
+| [delivery/test-plan.md](delivery/test-plan.md) | Unit/contract/E2E/accessibility/performance/security test matrices and release criteria |
+| [delivery/cap-state-machine-test-spec.md](delivery/cap-state-machine-test-spec.md) | CAP-SM-01…CAP-SM-27 test specification + global invariants (implemented in `capState.test.ts`) |
+| [delivery/build-readiness.md](delivery/build-readiness.md) | Pre-build readiness review, P0/P1/P2, Node/deploy readiness |
+| [delivery/execution-checklist.md](delivery/execution-checklist.md) | Pre-build and daily build-week checklist |
+| [delivery/monetization-proposal.md](delivery/monetization-proposal.md) | Segments, product ladder, cost/licence constraints, pricing hypotheses, 90-day validation |
+| [delivery/demo-script.md](delivery/demo-script.md) | Final demo script + narration (see Final delivery artifacts) |
+| [delivery/demo-shot-list.md](delivery/demo-shot-list.md) | Final shot list (see Final delivery artifacts) |
+| [delivery/FINAL-SUBMISSION-CHECKLIST.md](delivery/FINAL-SUBMISSION-CHECKLIST.md) | Final submission checklist (current) |
+| [delivery/shot-list.md](delivery/shot-list.md), [delivery/submission-checklist.md](delivery/submission-checklist.md) | Pre-build planning versions (superseded; kept for history) |
 
-## Current test commands
+## Pre-build closeout (historical)
+
+- [Pre-Build Final Closeout](PRE-BUILD-FINAL-CLOSEOUT.md) — geography count reconciliation, historical SEC-01 disposition, final CAP state-machine test spec, build readiness.
+- [Pre-Build Audit 02](PRE-BUILD-AUDIT-02.md) — research, live tests, security/geography/dependency audits, corrected scoring.
+- The pre-build report text was replaced by the post-build [Final Agent Report](FINAL-AGENT-REPORT.md) on 30 Dec 2026; its pre-build findings remain linked above.
+
+## Commands
 
 ```powershell
-node scripts/probe-sources.mjs   # live provider verification; writes docs/research/evidence/api-probe-latest.json
-node scripts/probe-flood.mjs     # GloFAS flood API research probe; writes flood-api-probe-latest.json
-python scripts/audit-geography.py  # COD-AB geography/crosswalk audit; writes geography-audit-latest.json
-python scripts/audit-geography.py --xlsx <cached.xlsx> --zip <cached.zip>  # COD-AB audit
-python scripts/reconcile-geography.py --xlsx <cached.xlsx> --zip <cached.zip>  # exact level reconciliation
-node scripts/check-docs.mjs      # Markdown links, fences, placeholder/secret checks, evidence JSON
-node scripts/check-consistency.mjs  # documented counts/claims vs evidence, banned overclaims
-gitleaks dir . --config .gitleaks.toml --redact
-gitleaks git . --config .gitleaks.toml --log-opts="--all" --redact
+npm install
+npm run dev            # http://127.0.0.1:5173 (app + /api/bmd-cap middleware)
+npm run build          # typecheck + production build (PWA)
+npm run preview        # http://127.0.0.1:4173 (production build + /api/bmd-cap middleware)
+npm run typecheck; npm run lint; npm run format:check
+npx vitest run; npx vitest run --coverage
+npx playwright test    # 26 E2E/PWA/axe tests; auto-starts preview
+node scripts/check-geography.mjs
+node scripts/qa-smoke.mjs http://127.0.0.1:4173 docs/qa/screenshots
+node scripts/record-demo.mjs http://127.0.0.1:4173
+node scripts/probe-sources.mjs; node scripts/probe-flood.mjs
+python scripts/prepare-geography.py   # regenerate COD-AB assets (cached/downloads source zip + xlsx)
+node scripts/check-docs.mjs; node scripts/check-consistency.mjs
+gitleaks dir . --config .gitleaks.toml --redact; gitleaks git . --config .gitleaks.toml --log-opts="--all" --redact
 ```
-
-## Audit 02 and Final Closeout
-
-- [Pre-Build Final Closeout](PRE-BUILD-FINAL-CLOSEOUT.md) — geography count reconciliation, historical SEC-01 disposition, final CAP state-machine test spec, build readiness, evidence/commits. **Final pre-build document.**
-- [Pre-Build Audit 02 report](PRE-BUILD-AUDIT-02.md) — new research, live tests, security/geography/dependency audits, corrected scoring, commits and owner actions.
-- [Final pre-build agent report (with Audit 02 updates)](FINAL-AGENT-REPORT.md).

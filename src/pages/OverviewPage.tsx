@@ -111,7 +111,7 @@ export function OverviewPage() {
   }
   if (showQuakes && nearestQuake) {
     situationLines.push(
-      `নিকটতম M${formatNumber(nearestQuake.event.magnitude, 1)} ভূমিকম্প ${nearestQuake.event.place}-এ, ${locationName} থেকে প্রায় ${formatNumber(nearestQuake.distanceKm, 0)} কিমি দূরে (USGS)।`,
+      `নিকটতম M${formatNumber(nearestQuake.event.magnitude, 1)} ভূমিকম্প (${nearestQuake.event.place}), ${locationName} থেকে প্রায় ${formatNumber(nearestQuake.distanceKm, 0)} কিমি দূরে (USGS)।`,
     );
   }
 

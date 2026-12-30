@@ -1,0 +1,116 @@
+[
+  {
+    "viewport": "small360",
+    "route": "/",
+    "h1": "আজকের সারসংক্ষেপ",
+    "sw": 360,
+    "cw": 360,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "viewport": "small360",
+    "route": "/map",
+    "h1": "বাংলাদেশের মানচিত্র",
+    "sw": 360,
+    "cw": 360,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "viewport": "small360",
+    "route": "/alerts",
+    "h1": "সতর্কতা ও হালনাগাদ",
+    "sw": 360,
+    "cw": 360,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "viewport": "small360",
+    "route": "/weather",
+    "h1": "আবহাওয়া — ঢাকা",
+    "sw": 360,
+    "cw": 360,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "viewport": "tablet768",
+    "route": "/",
+    "h1": "আজকের সারসংক্ষেপ",
+    "sw": 768,
+    "cw": 768,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "viewport": "tablet768",
+    "route": "/map",
+    "h1": "বাংলাদেশের মানচিত্র",
+    "sw": 768,
+    "cw": 768,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "viewport": "tablet768",
+    "route": "/alerts",
+    "h1": "সতর্কতা ও হালনাগাদ",
+    "sw": 768,
+    "cw": 768,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "viewport": "tablet768",
+    "route": "/weather",
+    "h1": "আবহাওয়া — ঢাকা",
+    "sw": 768,
+    "cw": 768,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "viewport": "wide1920",
+    "route": "/",
+    "h1": "আজকের সারসংক্ষেপ",
+    "sw": 1920,
+    "cw": 1920,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "viewport": "wide1920",
+    "route": "/map",
+    "h1": "বাংলাদেশের মানচিত্র",
+    "sw": 1920,
+    "cw": 1920,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "viewport": "wide1920",
+    "route": "/alerts",
+    "h1": "সতর্কতা ও হালনাগাদ",
+    "sw": 1920,
+    "cw": 1920,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "viewport": "wide1920",
+    "route": "/weather",
+    "h1": "আবহাওয়া — ঢাকা",
+    "sw": 1920,
+    "cw": 1920,
+    "overflow": false,
+    "errors": []
+  },
+  {
+    "viewport": "desktop1366",
+    "route": "/ (dark)",
+    "theme": "dark",
+    "overflow": false
+  }
+]

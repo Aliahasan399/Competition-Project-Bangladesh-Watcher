@@ -1,5 +1,7 @@
 # Submission Checklist — BanglayAI BUILD EVENT #1 (2027)
 
+> **Superseded for delivery (30 Dec 2026):** use [FINAL-SUBMISSION-CHECKLIST.md](FINAL-SUBMISSION-CHECKLIST.md) for current status, evidence and remaining owner actions. This pre-build checklist is kept for history.
+
 **Deadline:** 7 January 2027, 11:59 PM Asia/Dhaka  
 **Internal target:** submit by 6:00 PM Asia/Dhaka on 7 January 2027  
 **Last checked:** 25 December 2026 (pre-build, updated after Pre-Build Audit 02; most items are necessarily open)

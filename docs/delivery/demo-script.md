@@ -1,75 +1,82 @@
-# One-Minute Demo Script
+# Final Demo Script — Bangladesh Watcher
 
-**Target length:** 58–60 seconds (hard cap 60 s)  
-**Aspect:** 16:9, 1920×1080, 30 or 60 fps  
-**Language:** Bangla voice-over with English subtitles/captions (or English VO if a Bangla voice is unavailable; see section 5)  
-**Footage rule:** every product frame must be a real capture of the running app. Do not animate fake UI, fake warnings or fake readings. If no official CAP alert is active on recording day, show the real scoped state “BMD CAP ফিডের সর্বশেষ ৫টি আইটেমের মধ্যে সক্রিয় সতর্কতা পাওয়া যায়নি” with the nationwide-scope caveat and recent expired bulletins. Never call it a nationwide all-clear. If a source fails on recording day, show its honest error state and re-record only if the failure is temporary.
+**Recorded file:** [demo/bangladesh-watcher-demo.mp4](demo/bangladesh-watcher-demo.mp4) — H.264, yuv420p, 1280×720, 30 fps, **55.07 s**, 5.9 MB, silent (no audio track). Contact sheet: [demo-contact-sheet.png](../../docs/qa/screenshots/demo-contact-sheet.png).  
+**Footage:** real production build of Bangladesh Watcher with **live APIs** (Open-Meteo, Open-Meteo/CAMS, USGS, BMD CAP through the same-origin proxy); no mocked data, no composited UI, no fake alerts. Recorded 29 Dec 2026 (Asia/Dhaka) by `scripts/record-demo.mjs`.  
+**Edit disclosure:** the raw Playwright capture (WebM) was uniformly time-compressed ×1.11 (`setpts=0.9*PTS`) and the first **3.0 s of initial page-load skeleton** was trimmed; no content cuts, no inserted frames, no altered numbers. All data on screen is real live data from capture time.  
+**Purpose of this file:** (1) document exactly what the recorded footage shows; (2) provide a ready Bangla voice-over + English subtitle script aligned to the recording for the owner to add before upload; (3) list fallback states if re-recorded on a day when data differs.
 
-## 1. Timing and narration
+> Every claim below matches a feature visible in the recording. Do not add claims of live river data, FFWC integration, official-authority status or “AI”. The BMD CAP state shown is the real scoped state on recording day: **zero active items among the feed's latest five**.
 
-| Time | Visual (route / action) | Bangla voice-over | English subtitle (for accessibility / judges) |
+---
+
+## 1. Timed narration aligned to the final 55.07 s MP4
+
+The recording is silent. To add narration, record the Bangla VO and mux it (`ffmpeg -i demo.mp4 -i vo.wav -c:v copy -c:a aac -shortest out.mp4`) and/or burn in English subtitles. Read each segment at natural pace inside its window.
+
+| Time | What is on screen | Bangla voice-over | English subtitle |
 |---|---|---|---|
-| 0–7 s | Clean title card over a slow zoom of the real Overview map. Wordmark “বাংলাদেশ ওয়াচার” + tagline “এক প্ল্যাটফর্ম। সব জরুরি হালনাগাদ।” | প্রতিদিনের সিদ্ধান্তের আগে আমরা জানতে চাই—আজ আবহাওয়া কেমন, বাতাস কতটা নিরাপদ, নদীর খবর কী। বাংলাদেশ ওয়াচার সেই জরুরি তথ্য এক জায়গায় আনে। | Before everyday decisions, we ask: how is the weather, is the air safe, what is happening on the rivers? Bangladesh Watcher brings that critical information into one place. |
-| 7–17 s | `/` Overview, Dhaka or Rangpur selected. Cursor points to the location switcher, then slowly moves down the SituationStrip, WeatherHero and AirQualityCard. | শুরু করছি ঢাকা জেলা দিয়ে। উপরে আজকের সারসংক্ষেপ, সাথে আবহাওয়া, বাতাসের মান আর সরকারি সতর্কতা—প্রতিটি তথ্যের পাশে সূত্র, ধরন আর সময়। | We start with Dhaka district. At the top is today's summary, then weather, air quality and official alerts — each with its source, data type and timestamp. |
-| 17–29 s | `/map`: fit Bangladesh view, click a second district (e.g., Rangpur or Sylhet); toggle earthquake layer off/on; hover/click the recent Netrakona-area marker if present; open layer legend briefly. | মানচিত্রে জেলা বেছে নিলেই পুরো ড্যাশবোর্ড বদলে যায়। এখানে জেলা সীমানা, সাম্প্রতিক ভূমিকম্পের অবস্থান আর সক্রিয় BMD সতর্কতা থাকলে তার এলাকা—সব এক মানচিত্রে, স্পষ্ট চিহ্নসহ। | Select a district on the map and the whole dashboard follows. Here are district boundaries, recent earthquakes and — when confirmed active warnings exist — active BMD warning areas, all with a clear legend. |
-| 29–40 s | `/weather`: scroll slowly from current readings to the 48-hour chart, toggle “তালিকায় দেখুন” briefly, then `/flood`: show honest FFWC panel and official link buttons. | আবহাওয়া পেজে ৪৮ ঘণ্টার পূর্বাভাস ও পাঁচ দিনের পূর্বাভাস—চার্টে বা তালিকায়। বন্যা পেজে FFWC-এর সরকারি সূত্র থাকে; নদীর সরাসরি তথ্য এখন উন্মুক্ত না থাকায় আমরা ভুয়া সংখ্যা দেখাই না। | The weather page shows a 48-hour forecast and five-day outlook, as chart or table. The flood page links to official FFWC sources. Because live river data is not openly available, we never invent numbers. |
-| 40–49 s | `/air-quality`: show AQI hero, “মডেলভিত্তিক” badge, model note, quickly scroll to pollutants and 72-hour chart. Cut to `/earthquakes`: regional tab with filters and nearest event card. | বাতাসের মান আসে CAMS মডেল থেকে, তাই স্পষ্ট লেখা থাকে এটি স্থানীয় সেন্সর নয়। ভূমিকম্প পেজে ফিল্টার করা যায় অঞ্চল ও মাত্রা অনুযায়ী, সঙ্গে দূরত্ব ও মূল USGS সূত্র। | Air quality comes from the CAMS model, so it is clearly labelled as modeled, not a local sensor. The earthquake page filters by region and magnitude, with distance and the original USGS source. |
-| 49–56 s | `/alerts`: show filter chips, click “সরকারি” then “সব”; expand one bulletin briefly. Cut to `/sources`: show live status table and a licence/attribution row. | সব সতর্কতা এক টাইমলাইনে—সরকারি সতর্কতা, জানানো ভূমিকম্প আর মডেলভিত্তিক সংকেত আলাদা করে চিহ্নিত। সূত্র পেজে প্রতিটি সোর্সের অবস্থা, লাইসেন্স ও সীমাবদ্ধতা খোলাখুলি দেখা যায়। | Every update in one timeline — official alerts, reported earthquakes and model signals are clearly distinguished. The sources page openly shows each provider's status, licence and limitations. |
-| 56–60 s | End card over the real app: wordmark, tagline, repository URL and “লাইভ অ্যাপ” URL (only real URLs), small line “তথ্য পর্যবেক্ষণ প্ল্যাটফর্ম — সরকারি সতর্কতা কর্তৃপক্ষ নয়।” | বাংলাদেশ ওয়াচার—এক প্ল্যাটফর্মে সব জরুরি হালনাগাদ। | Bangladesh Watcher — every critical update, one platform. |
+| **0.0–8.5 s** | Overview for **ঢাকা** (light): loaded situation strip, weather hero (live temperature, condition, triad, 24-hour spark), air card with US AQI + six-band scale, BMD CAP card with the scoped latest-five message. Scrolls to map preview with a real USGS marker, timeline, flood card (“নদীর পানির স্তর এখন এখানে নেই”), earthquake card and source-status list; returns to top. | শুরু হচ্ছে ঢাকা জেলা দিয়ে। সারসংক্ষেপে আবহাওয়া, বাতাসের মান আর সরকারি সতর্কতা—প্রতিটির পাশে সূত্র, ধরন আর সময়। মানচিত্রে জেলা সীমানা ও সাম্প্রতিক ভূমিকম্প; নদীর তথ্য উন্মুক্ত না থাকায় ভুয়া সংখ্যা না দেখিয়ে সরকারি FFWC সূত্র দেখাই। | Starting with Dhaka: today's summary of weather, air quality and official alerts — each with its source, data type and time. The map shows district boundaries and recent earthquakes; because river data is not open, we link to official FFWC instead of inventing numbers. |
+| **8.5–13.5 s** | Opens **এলাকা বদলান**; search shows “Rangpur” typed; district result **রংপুর জেলা** is selected. | এলাকা বদলান—জেলা বেছে নিলেই পুরো ড্যাশবোর্ড বদলে যায়। | Change location — pick a district and the whole dashboard follows. |
+| **13.5–18.5 s** | Overview now for **রংপুর** with updated live weather & air cards; toast “এলাকা বদলানো হয়েছে”. | যেমন রংপুর—আবহাওয়া ও বাতাসের মান সঙ্গে সঙ্গে হালনাগাদ। | Here, Rangpur — weather and air quality update immediately. |
+| **18.5–24.0 s** | **সতর্কতা ও হালনাগাদ**: summary counts, CAP feed notice, category chips (সরকারি selected, then সব), range (২৪ ঘণ্টা, then সব), timeline cards. | সব হালনাগাদ এক টাইমলাইনে—সরকারি সতর্কতা, মেয়াদোত্তীর্ণ বুলেটিন, জানানো ভূমিকম্প আর মডেলভিত্তিক বায়ু সংকেত আলাদা চিহ্নিত। | Every update in one timeline — official alerts, expired bulletins, reported quakes and model air signals clearly separated. |
+| **24.0–30.0 s** | **মানচিত্র**: vector Bangladesh map fitted, Rangpur selected, earthquake circles; earthquake layer toggled off and on; scrolls to the accessible warning/earthquake lists. | মানচিত্রের স্তর চালু-বন্ধ করা যায়। শুধু লাইভ ফিডে নিশ্চিত সক্রিয় BMD সতর্কতা থাকলে তার এলাকা আঁকা হয়; পুরোনো বা যাচাইকৃত নয় বলে কিছু আঁকা হয় না। | Map layers toggle. Only confirmed active BMD warnings on a live feed draw areas; stale or unverified items never do. |
+| **30.0–36.0 s** | **আবহাওয়া — রংপুর**: model conditions, triad, 48-hour chart → **তালিকায় দেখুন** table → **চার্টে দেখুন**; five-day outlook and provenance/limitations. | আবহাওয়ার পেজে ৪৮ ঘণ্টার পূর্বাভাস চার্টে বা তালিকায়, সঙ্গে পাঁচ দিনের পূর্বাভাস; সব মডেলভিত্তিক, স্টেশনের সরাসরি পাঠ নয়। | A 48-hour forecast as chart or table plus five-day outlook — modeled, not a station reading. |
+| **36.0–39.5 s** | **বায়ুর গুণমান — রংপুর**: US AQI hero, “মডেলভিত্তিক” badge, CAMS ~45 km note, six pollutants, 72-hour chart and US EPA table. | বাতাসের মান CAMS মডেলের প্রায় ৪৫ কিমি গ্রিড থেকে—স্থানীয় মনিটর নয়, তাও স্পষ্ট লেখা। | Air quality comes from the CAMS model's ~45 km grid — clearly labelled modeled, not a local monitor. |
+| **39.5–42.0 s** | **বন্যা ও নদী**: related official BMD CAP weather bulletins labelled as not river data; honest FFWC explanation and official links. | বন্যার পেজে সরকারি FFWC সূত্র; GloFAS-এর মডেল প্রবাহ যাচাইয়ে ব্যর্থ হওয়ায় বাদ। | The flood page links to official FFWC; GloFAS modeled discharge was rejected after reliability checks. |
+| **42.0–46.0 s** | **তথ্যসূত্র ও স্বচ্ছতা**: live status table (Open-Meteo, CAMS, USGS, BMD CAP, FFWC not connected), provider cards, attribution/licence register. | সূত্র পেজে প্রতিটি সোর্সের অবস্থা, লাইসেন্স ও সীমাবদ্ধতা খোলাখুলি দেখা যায়। | The sources page openly shows each provider's status, licence and limitations. |
+| **46.0–50.0 s** | **সেটিংস**: theme options; chooses **গাঢ়**; theme switches to dark; toast “থিম সংরক্ষিত হয়েছে”. | থিম থেকে শুরু করে সব পছন্দ ব্রাউজারে সংরক্ষিত থাকে। | Theme and other preferences are saved in the browser. |
+| **50.0–55.07 s** | Overview in **dark mode** for Rangpur: scrolled map/timeline area, then hero cards; ends on the dark overview. | বাংলাদেশ ওয়াচার—এক প্ল্যাটফর্মে সব জরুরি হালনাগাদ। | Bangladesh Watcher — every critical update, one platform. |
 
-**Word count:** ~145 Bangla words + ~150 English subtitle words. At a calm Bangla pace (~2.4 words/second) the VO fits 60 s with quick cuts; trim the English subtitles on screen if they crowd. Record a scratch VO and measure; if over 59 s, cut the second sentence of the 7–17 s segment first.
+**Word counts:** Bangla VO ≈ 150 words (≈ 2.8 words/s over 55 s; slightly brisk — trim the third sentence of the 0–8.5 s row first if needed). English subtitle ≈ 115 words (≈ 2.1 words/s), comfortable.
 
-## 2. Data-state contingencies on recording day
+---
 
-| Situation | What to show | Do not |
+## 2. What the recording deliberately shows (and never shows)
+
+| Shown | Why it matters |
+|---|---|
+| `পূর্বাভাস`, `মডেলভিত্তিক`, `জানানো ঘটনা`, `সরকারি সতর্কতা` badges plus a source footer on every card | Official ≠ forecast ≠ modeled ≠ reported is the product's core promise |
+| “BMD CAP ফিডের সর্বশেষ ৫টি আইটেমের মধ্যে সক্রিয় সতর্কতা পাওয়া যায়নি … পুরো দেশে সতর্কতা নেই এমন নিশ্চয়তা নয় — BMD CAP-এর পূর্ণ তালিকা দেখুন।” | Honest scope of the real 5-item CAP feed; never a green all-clear or “সারাদেশে কোনো সতর্কতা নেই” |
+| “নদীর পানির স্তর এখন এখানে নেই” + FFWC links | No fabricated river data, no GloFAS discharge |
+| Derived air-quality signal labelled “সরকারি সতর্কতা নয়” | A model signal is not promoted to an official warning |
+| USGS events labelled “জানানো ঘটনা” with “সরকারি সতর্কতা নয়” | Reported events are not official Bangladesh warnings |
+| Dark-mode toggle and persisted preferences | Theme parity is real, not a mockup |
+| No active CAP polygons drawn on the map in this recording | The real feed had zero temporally active alerts; confirmed-active polygon rendering is verified by controlled E2E fixtures instead (never faked in the demo) |
+
+---
+
+## 3. Re-recording and finishing instructions
+
+1. **Re-record (optional, needs a running app):**
+   ```powershell
+   npm run build
+   npm run preview -- --host 127.0.0.1 --port 4173   # terminal 1 (serves /api/bmd-cap too)
+   node scripts/record-demo.mjs http://127.0.0.1:4173  # terminal 2 → docs/delivery/demo/*.webm
+   ffmpeg -y -i docs/delivery/demo/bangladesh-watcher-demo.webm -ss 3.0 -filter:v "setpts=0.9*PTS" -r 30 -c:v libx264 -preset medium -crf 23 -pix_fmt yuv420p -movflags +faststart -an docs/delivery/demo/bangladesh-watcher-demo.mp4
+   ```
+   If the final duration exceeds 60 s, reduce the `wait` multiplier in `scripts/record-demo.mjs` (currently `0.5`) rather than compressing further. If recorded after deployment, pass the public URL to the script so it records the live site.
+2. **Data-state contingencies on a future recording day:**
+
+| Situation | Show | Do not |
 |---|---|---|
-| BMD CAP has active alerts | Official Alerts card shows count + most severe; Alert Center shows active item; map shows active polygons | Exaggerate severity or call a model signal “official” |
-| BMD CAP has zero active item among its latest five (state on 25 Dec 2026) | Calm scoped state “BMD CAP ফিডের সর্বশেষ ৫টি আইটেমের মধ্যে সক্রিয় সতর্কতা পাওয়া যায়নি” + “পুরো দেশে সতর্কতা নেই এমন নিশ্চয়তা নয় — BMD CAP-এর পূর্ণ তালিকা দেখুন।” Then Alert Center with recent expired bulletins clearly marked “মেয়াদোত্তীর্ণ” | Invent an active warning, show a green all-clear, or say there are no warnings anywhere in Bangladesh |
-| USGS regional feed has an event (M4.8 Netrakona in 25 Dec probe) | Map marker, Earthquake card, `/earthquakes` nearest card | Claim USGS is an official Bangladesh warning |
-| No regional quake in 30 days | Map still shows districts; `/earthquakes` shows empty-region message + global tab | Zoom to an unrelated global quake as if it were local |
-| Weather or air API fails | Show honest unavailable card + official link; re-record later if the outage is short | Show a cached snapshot as live |
-| FFWC page looks sparse | That is the honest design. Show the official links and the reason in one sentence; no GloFAS/discharge chart is shown because it failed reliability checks | Skip the flood page, fake river levels, or present modeled GloFAS discharge as a river reading |
+| Real BMD CAP has a confirmed active alert | Confirmed count “CAP ফিডের সর্বশেষ ৫টির মধ্যে ১টি নিশ্চিত সক্রিয় সতর্কতা”, alert card, map polygon layer enabled | Inflate severity or call a model signal official |
+| Real feed still has zero active | Scoped latest-five copy + caveat + expired bulletins marked মেয়াদোত্তীর্ণ | Say “সব নিরাপদ”, “all clear”, or “সারাদেশে কোনো সতর্কতা নেই” |
+| A provider fails during recording | Honest unavailable card with retry + official link | Show a cached snapshot as live or hide the failure |
+| No regional earthquake in 30 days | Empty-state copy “এর অর্থ এই নয় যে ভূমিকম্প হয়নি” + global tab available | Zoom an unrelated global quake as if local |
+| FFWC still gated | Same honest flood page and links | Add GloFAS or invented river levels |
 
-## 3. Recording setup
+3. **Voice-over (Bangla VO + English subtitles recommended):** record on a quiet mic or use a natural Bangla TTS voice; avoid a poor robotic voice. If adding music, use only licence-free tracks at −24 to −28 LUFS under speech with no clipping. If a VO is not ready, upload the silent real-footage MP4 with on-screen captions; do not fabricate narration claims.
+4. **Burn-in subtitles (optional):** English subtitle column above; 2 lines max, ≥ 28 px at 720p, high contrast, placed away from the bottom nav, map legend and toasts.
+5. **Export:** H.264 MP4, yuv420p, 30 fps, 1280×720 (or re-record at 1920×1080), AAC 48 kHz if audio added, duration ≤ 60.0 s (verify with `ffprobe`). Current file: **55.07 s**.
+6. **Upload & verify:** upload to an organiser-accepted host with public/logged-out access, check playback on a phone-sized window, then put the real URL in the submission form, README and `docs/FINAL-AGENT-REPORT.md` section I. **No upload URL exists yet.**
 
-1. Use the production or release-candidate URL, not `localhost`, if possible. Confirm the live probe passed the same day.
-2. Use a clean browser profile: 1920×1080 window, 100% zoom, hidden bookmarks bar, no extensions, no notifications, no personal tabs. Timezone `Asia/Dhaka`, locale `bn-BD`.
-3. Set the selected location to Dhaka for the first shot (or Rangpur for visual variety), light theme (dark theme can be a quick 1 s cut if it looks good). Ensure the device has no real personal location stored.
-4. Capture at 60 fps if the recorder supports it; 30 fps is acceptable. Use screen capture with a visible cursor highlight (Playwright video/Chrome DevTools or a screen recorder). Slow cursor movements; pause 0.4–0.8 s on each key number.
-5. Record each segment as a separate clip following [shot-list.md](shot-list.md), then assemble in order. Re-record only failed segments.
-6. Voice-over: record on a quiet mic or use a natural Bangla TTS voice if permitted; no robotic monotone. Music: low-volume, licence-free ambient bed at −24 to −28 LUFS under VO, or no music. Do not use copyrighted tracks.
-7. Subtitles: burn in English subtitles (or Bangla + English) with high contrast; verify readability at 1080p mobile playback. If time is short, ship clean Bangla VO + English subtitles; do not skip captions.
-8. Export: H.264 MP4, 1920×1080, 30/60 fps, AAC audio 48 kHz, total duration ≤ 60.0 s (check with ffprobe). Loudness target around −16 LUFS integrated; no clipping.
-9. Upload to the platform required by the organisers, set visibility so judges can open it without requesting access, and verify from a logged-out/incognito browser. Record the real URL in the submission data.
+---
 
-## 4. Editing beat sheet (approximate frame counts at 30 fps)
+## 4. Final checks before upload
 
-| Segment | In | Out | Frames (30 fps) | Transition |
-|---|---:|---:|---:|---|
-| 1 Title/Problem | 0.0 s | 7.0 s | 210 | Fade from paper colour |
-| 2 Overview | 7.0 s | 17.0 s | 300 | Crossfade 8 frames |
-| 3 Map | 17.0 s | 29.0 s | 360 | Cut |
-| 4 Weather + Flood | 29.0 s | 40.0 s | 330 | Quick cut at 34 s (weather → flood) |
-| 5 Air + Earthquakes | 40.0 s | 49.0 s | 270 | Cut at 44.5 s |
-| 6 Alerts + Sources | 49.0 s | 56.0 s | 210 | Cut at 53 s |
-| 7 Closing card | 56.0 s | 59.5 s | 105 | Fade to paper colour |
-
-Leave 0.5 s black/fade tail at most; target 59.5 s total, never over 60.0 s.
-
-## 5. English-only voice-over fallback
-
-If no Bangla voice is available, use the English subtitle column as the VO script. Keep the on-screen UI in Bangla; the contrast is acceptable and demonstrates the product. Do not use a poor machine Bangla voice; judges in Bangladesh will notice unnatural pronunciation.
-
-## 6. Optional generated visuals (Kaggle / video model)
-
-- **Not required.** The demo is a screen-recorded product walkthrough.
-- If an intro bumper or background texture is generated with a Kaggle-hosted video/3D model, keep it to ≤ 2 seconds, do not show fake dashboards, fake alerts or fake Bangladesh data, and keep the generated clip clearly separate from real app footage.
-- Any AI-generated asset used in the video must be disclosed in the video description and final report. Product truth comes first.
-
-## 7. Final checks
-
-- Duration ≤ 60.0 s (ffprobe).
-- Voice clearly audible over music; no clipping; subtitles match the spoken words.
-- Every claim in VO matches a real visible feature; no “live flood data”, no “FFWC integration”, no “official authority”, no “AI-powered” claims. River/flood status is described only as official FFWC links.
-- URLs shown on the end card are real and verified at recording time; if the public URL is not live yet, record locally and add the URL card only after deployment is verified, or re-render the end card.
-- Watch the final file start to finish once on a phone-sized window; fix any illegible text or rushed cut.
+- [x] Duration ≤ 60.0 s — **55.07 s** (ffprobe: h264, 1280×720, 30 fps, 5.9 MB, no audio).
+- [x] Every visible number/state is a real capture (live feed from 29 Dec 2026, Asia/Dhaka).
+- [x] No “live flood data”, “FFWC integrated”, “official authority” or “AI-powered” claims.
+- [x] No skeleton/loading frames remain (first 3.0 s of page load trimmed).
+- [ ] Voice-over / subtitles added (optional owner step).
+- [ ] Uploaded publicly and URL verified logged out (owner step; pending).

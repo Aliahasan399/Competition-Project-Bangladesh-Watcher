@@ -51,7 +51,7 @@ export function AlertCard({
   const detailId = useId();
   const kind = cardKind(item);
   const summary = item.summary ?? '';
-  const isLong = summary.length > 240 || Boolean(item.originalEnglish) || (item.summary?.length ?? 0) > 0;
+  const canExpand = summary.length > 0 || Boolean(item.originalEnglish);
   const shownSummary = expanded || summary.length <= 240 ? summary : `${summary.slice(0, 240).trimEnd()}…`;
   const style = { '--alert-sev': SEVERITY_COLOR[item.officialSeverity ?? 'unknown'] } as CSSProperties;
 
@@ -141,7 +141,7 @@ export function AlertCard({
       <div className="row-between" style={{ marginTop: 2 }}>
         <span className="t-micro muted">{resolveTimelineSourceName(item)}</span>
         <span className="row" style={{ gap: 10 }}>
-          {isLong ? (
+          {canExpand ? (
             <button
               type="button"
               className="link-btn"

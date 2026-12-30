@@ -4,14 +4,8 @@ import type { GeoJsonObject } from 'geojson';
 import type { Layer, Path, LeafletMouseEvent } from 'leaflet';
 import type { CapSeverity, CapPolygon } from '../types/cap';
 import type { EarthquakeEvent } from '../types/domain';
-import {
-  DISTRICTS_GEOJSON,
-  DIVISIONS_GEOJSON,
-  displayName,
-  getLocationById,
-  locationTypeBn,
-  type GeoFeatureProperties,
-} from '../lib/geography';
+import { DISTRICTS_GEOJSON, DIVISIONS_GEOJSON, type GeoFeatureProperties } from '../lib/geographyGeometry';
+import { displayName, getLocationById, locationTypeBn } from '../lib/geography';
 
 export interface WarningOverlay {
   id: string;

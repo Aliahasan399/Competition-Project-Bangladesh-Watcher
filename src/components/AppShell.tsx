@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import {
@@ -30,7 +30,7 @@ import { announce } from '../lib/announce';
 import { CAP_COPY } from '../features/alerts/capCopy';
 import { LocationPicker } from './LocationPicker';
 import { GaugeMark } from './Logo';
-import { LiveRegion } from './ui';
+import { LiveRegion, SkeletonBlock } from './ui';
 
 interface NavItem {
   to: string;
@@ -301,7 +301,17 @@ export function AppShell() {
           ) : null}
 
           <main id="main-content" tabIndex={-1}>
-            <Outlet />
+            <Suspense
+              fallback={
+                <div className="page" role="status" aria-label="পাতা আনা হচ্ছে">
+                  <div className="card card-pad-lg">
+                    <SkeletonBlock lines={5} />
+                  </div>
+                </div>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </main>
         </div>
       </div>

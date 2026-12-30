@@ -7,7 +7,8 @@ import { displayName, locationFullLabel } from '../lib/geography';
 import { formatDhakaDateTime, formatNumber } from '../lib/format';
 import { AQI_BANDS, classifyAqi } from '../features/air/aqi';
 import { CAP_COPY } from '../features/alerts/capCopy';
-import { AirChart, ChartCard, buildAirSeries } from '../components/charts';
+import { AirChart, ChartCard } from '../components/charts';
+import { buildAirSeries } from '../lib/series';
 import { AqiScaleBar } from '../components/cards';
 import {
   ExternalLink,

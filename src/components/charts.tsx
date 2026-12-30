@@ -13,17 +13,10 @@ import {
 } from 'recharts';
 import { BarChart3, Table2 } from 'lucide-react';
 import type { HourlyAirPoint, HourlyWeatherPoint } from '../types/domain';
-import { formatDhakaTime, formatNumber } from '../lib/format';
+import { formatNumber } from '../lib/format';
+import { buildAirSeries, buildWeatherSeries, type AirDatum, type WeatherDatum } from '../lib/series';
 
 /* ── Weather: temperature line + rain probability bars ──────────────── */
-interface WeatherDatum {
-  time: string;
-  label: string;
-  temp: number | null;
-  rainProb: number | null;
-  rainMm: number | null;
-}
-
 interface WeatherTooltipProps {
   active?: boolean;
   payload?: ReadonlyArray<{ payload?: WeatherDatum }>;
@@ -48,26 +41,6 @@ function WeatherTooltip({ active, payload }: WeatherTooltipProps) {
       </div>
     </div>
   );
-}
-
-export function buildWeatherSeries(hourly: HourlyWeatherPoint[], now: Date, hours: number): WeatherDatum[] {
-  const startFloor = new Date(now);
-  startFloor.setUTCMinutes(0, 0, 0);
-  const startMs = startFloor.getTime();
-  const endMs = startMs + hours * 3_600_000;
-  return hourly
-    .filter((point) => {
-      const time = Date.parse(point.time);
-      return Number.isFinite(time) && time >= startMs && time < endMs;
-    })
-    .slice(0, hours)
-    .map((point) => ({
-      time: point.time,
-      label: formatDhakaTime(point.time),
-      temp: point.temperatureC,
-      rainProb: point.precipitationProbabilityPct,
-      rainMm: point.precipitationMm,
-    }));
 }
 
 export function WeatherChart({
@@ -142,13 +115,6 @@ export function WeatherChart({
 }
 
 /* ── Air quality: US AQI hourly model forecast ───────────────────────── */
-interface AirDatum {
-  time: string;
-  label: string;
-  aqi: number | null;
-  pm25: number | null;
-}
-
 interface AirTooltipProps {
   active?: boolean;
   payload?: ReadonlyArray<{ payload?: AirDatum }>;
@@ -166,25 +132,6 @@ function AirTooltip({ active, payload }: AirTooltipProps) {
       </div>
     </div>
   );
-}
-
-export function buildAirSeries(hourly: HourlyAirPoint[], now: Date, hours = 72): AirDatum[] {
-  const startFloor = new Date(now);
-  startFloor.setUTCMinutes(0, 0, 0);
-  const startMs = startFloor.getTime();
-  const endMs = startMs + hours * 3_600_000;
-  return hourly
-    .filter((point) => {
-      const time = Date.parse(point.time);
-      return Number.isFinite(time) && time >= startMs && time < endMs;
-    })
-    .slice(0, hours)
-    .map((point) => ({
-      time: point.time,
-      label: formatDhakaTime(point.time),
-      aqi: point.usAqi,
-      pm25: point.pm25,
-    }));
 }
 
 export function AirChart({

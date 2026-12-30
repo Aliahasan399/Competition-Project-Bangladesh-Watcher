@@ -1,33 +1,9 @@
 import locationsData from '../data/geography/locations.json';
 import metaData from '../data/geography/meta.json';
-import divisionsData from '../data/geography/divisions.json';
-import districtsData from '../data/geography/districts.json';
 import type { AdminLocation } from '../types/domain';
 
 export const LOCATIONS = locationsData as unknown as AdminLocation[];
 export const GEOGRAPHY_META = metaData;
-
-export interface GeoFeatureProperties {
-  id: string;
-  nameEn: string;
-  nameBn: string | null;
-  level: 1 | 2;
-  type: 'division' | 'district';
-  divisionId: string;
-  districtId: string | null;
-}
-
-export interface GeoCollection {
-  type: 'FeatureCollection';
-  features: Array<{
-    type: 'Feature';
-    properties: GeoFeatureProperties;
-    geometry: { type: 'Polygon' | 'MultiPolygon'; coordinates: unknown };
-  }>;
-}
-
-export const DIVISIONS_GEOJSON = divisionsData as unknown as GeoCollection;
-export const DISTRICTS_GEOJSON = districtsData as unknown as GeoCollection;
 
 const BY_ID = new Map(LOCATIONS.map((location) => [location.id, location]));
 const DISTRICTS_BY_DIVISION = new Map<string, AdminLocation[]>();

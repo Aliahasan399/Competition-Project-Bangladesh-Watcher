@@ -31,7 +31,7 @@ import { capDisplayTitle, BMD_CAP_LANDING_URL } from '../types/cap';
 import { displayName, locationFullLabel } from '../lib/geography';
 import { haversineKm } from '../lib/geo';
 import { formatBanglaCount, formatDhakaDateTime, formatNumber, weatherCodeInfo } from '../lib/format';
-import { WeatherChart } from './charts';
+import { MiniWeatherChart } from './MiniWeatherChart';
 import { AlertCard } from './AlertCard';
 import { CapFeedNotice } from './CapFeedNotice';
 import {
@@ -202,7 +202,7 @@ export function WeatherHeroCard({
                 বিস্তারিত পূর্বাভাস →
               </Link>
             </div>
-            <WeatherChart hourly={data.hourly} now={now} hours={24} compact />
+            <MiniWeatherChart hourly={data.hourly} now={now} hours={24} />
           </div>
 
           <FallbackNote show={weather.fromFallback} meta={meta} />

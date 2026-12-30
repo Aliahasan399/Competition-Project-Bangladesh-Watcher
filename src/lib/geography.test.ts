@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { DISTRICTS_GEOJSON, DIVISIONS_GEOJSON } from './geographyGeometry';
 import {
   DEFAULT_LOCATION,
   DISTRICTS,
-  DISTRICTS_GEOJSON,
   DIVISIONS,
-  DIVISIONS_GEOJSON,
   GEOGRAPHY_COUNTS,
   GEOGRAPHY_META,
   LOCATIONS,

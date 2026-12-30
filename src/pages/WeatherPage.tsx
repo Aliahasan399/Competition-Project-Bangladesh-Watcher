@@ -22,7 +22,8 @@ import {
   windDirectionBn,
 } from '../lib/format';
 import { CAP_COPY } from '../features/alerts/capCopy';
-import { ChartCard, WeatherChart, buildWeatherSeries } from '../components/charts';
+import { ChartCard, WeatherChart } from '../components/charts';
+import { buildWeatherSeries } from '../lib/series';
 import { WeatherGlyph } from '../components/cards';
 import {
   ExternalLink,

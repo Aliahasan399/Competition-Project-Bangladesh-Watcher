@@ -1,0 +1,242 @@
+{
+  "checkedAt": "2026-12-31T13:04:35.033Z",
+  "filesChecked": [
+    "README.md",
+    "docs/README.md",
+    "docs/delivery/FINAL-PUBLICATION-AUDIT.md",
+    "docs/delivery/COMPETITION-SUBMISSION-PACKAGE.md",
+    "docs/delivery/DEMO-VOICEOVER-BN.md",
+    "docs/delivery/PRODUCTION-REPAIR-REPORT.md",
+    "docs/delivery/demo-script.md"
+  ],
+  "uniqueUrlsFound": 22,
+  "checkedPublicUrls": 14,
+  "okPublic": 12,
+  "expectedPrivateRepo404": 2,
+  "unexpectedFailures": [],
+  "skipped": [
+    {
+      "url": "https://*.usgs.gov",
+      "reason": "URL pattern with wildcard (not a literal link)",
+      "files": [
+        "README.md"
+      ]
+    },
+    {
+      "url": "https://cap.bmd.gov.bd/api/cap/*.xml",
+      "reason": "URL pattern with wildcard (not a literal link)",
+      "files": [
+        "README.md"
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:5173",
+      "reason": "local development URL (not a public link)",
+      "files": [
+        "README.md",
+        "docs/README.md"
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:4173",
+      "reason": "local development URL (not a public link)",
+      "files": [
+        "README.md",
+        "docs/README.md",
+        "docs/delivery/demo-script.md"
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:4173/api/bmd-cap",
+      "reason": "local development URL (not a public link)",
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "https://api.open-meteo.com/v1/forecast",
+      "reason": "API base endpoint requiring query parameters (documented as such)",
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "https://air-quality-api.open-meteo.com/v1/air-quality",
+      "reason": "API base endpoint requiring query parameters (documented as such)",
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "https://…",
+      "reason": "truncated URL in documentation prose",
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    }
+  ],
+  "results": [
+    {
+      "url": "https://bangladesh-watcher.vercel.app",
+      "status": 200,
+      "method": "HEAD",
+      "error": null,
+      "ok": true,
+      "note": null,
+      "files": [
+        "README.md",
+        "docs/README.md",
+        "docs/delivery/FINAL-PUBLICATION-AUDIT.md",
+        "docs/delivery/COMPETITION-SUBMISSION-PACKAGE.md",
+        "docs/delivery/DEMO-VOICEOVER-BN.md",
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher",
+      "status": 404,
+      "method": "HEAD",
+      "error": null,
+      "ok": false,
+      "note": "private repository: unauthenticated 404 expected until the owner makes it public",
+      "files": [
+        "README.md",
+        "docs/delivery/FINAL-PUBLICATION-AUDIT.md",
+        "docs/delivery/COMPETITION-SUBMISSION-PACKAGE.md"
+      ]
+    },
+    {
+      "url": "https://cap.bmd.gov.bd/",
+      "status": 200,
+      "method": "HEAD",
+      "error": null,
+      "ok": true,
+      "note": null,
+      "files": [
+        "README.md"
+      ]
+    },
+    {
+      "url": "https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher.git",
+      "status": 404,
+      "method": "HEAD",
+      "error": null,
+      "ok": false,
+      "note": "private repository: unauthenticated 404 expected until the owner makes it public",
+      "files": [
+        "README.md"
+      ]
+    },
+    {
+      "url": "https://bangladesh-watcher-88infgcxu-mlr-hatori.vercel.app",
+      "status": 200,
+      "method": "HEAD",
+      "error": null,
+      "ok": true,
+      "note": null,
+      "files": [
+        "README.md",
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "https://bangladesh-watcher.vercel.app/api/bmd-cap",
+      "status": 200,
+      "method": "GET",
+      "error": null,
+      "ok": true,
+      "note": null,
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "https://bangladesh-watcher-aymga49fc-mlr-hatori.vercel.app",
+      "status": 200,
+      "method": "HEAD",
+      "error": null,
+      "ok": true,
+      "note": null,
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "https://cap.bmd.gov.bd/bmd-cap-alerts/",
+      "status": 200,
+      "method": "HEAD",
+      "error": null,
+      "ok": true,
+      "note": null,
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "https://bangladesh-watcher.vercel.app/",
+      "status": 200,
+      "method": "HEAD",
+      "error": null,
+      "ok": true,
+      "note": null,
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+      "status": 200,
+      "method": "HEAD",
+      "error": null,
+      "ok": true,
+      "note": null,
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "http://bangladesh-watcher.vercel.app/",
+      "status": 200,
+      "method": "HEAD",
+      "error": null,
+      "ok": true,
+      "note": null,
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "https://api.open-meteo.com",
+      "status": 200,
+      "method": "HEAD",
+      "error": null,
+      "ok": true,
+      "note": null,
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "https://air-quality-api.open-meteo.com",
+      "status": 200,
+      "method": "HEAD",
+      "error": null,
+      "ok": true,
+      "note": null,
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    },
+    {
+      "url": "https://earthquake.usgs.gov",
+      "status": 200,
+      "method": "HEAD",
+      "error": null,
+      "ok": true,
+      "note": null,
+      "files": [
+        "docs/delivery/PRODUCTION-REPAIR-REPORT.md"
+      ]
+    }
+  ]
+}

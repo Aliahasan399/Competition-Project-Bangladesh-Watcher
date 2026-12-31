@@ -3,7 +3,7 @@
 **Competition:** BanglayAI BUILD EVENT #1 (2027) — Problem 01, Bangladesh Watcher  
 **Deadline:** 7 January 2027, 11:59 PM Asia/Dhaka  
 **Checklist date:** 30 December 2026 (Asia/Dhaka) — supersedes the pre-build [submission-checklist.md](submission-checklist.md)  
-**Current completion:** code, tests, local demo video and documentation are **done**; **live deployment, public repo, demo upload and organiser-side actions remain pending** (owner/hosting authentication required).
+**Current completion:** code, tests, local demo video and documentation are **done**; production is **live** at https://bangladesh-watcher.vercel.app (repaired and verified 31 Dec 2026 — see [PRODUCTION-REPAIR-REPORT.md](PRODUCTION-REPAIR-REPORT.md)). Repository publication, demo upload, competition form and participation/voting remain owner actions — current status is tracked in [COMPETITION-SUBMISSION-PACKAGE.md](COMPETITION-SUBMISSION-PACKAGE.md) and [FINAL-PUBLICATION-AUDIT.md](FINAL-PUBLICATION-AUDIT.md).
 
 Legend: `[x]` verified with evidence · `[ ]` pending · `[!]` blocked externally
 

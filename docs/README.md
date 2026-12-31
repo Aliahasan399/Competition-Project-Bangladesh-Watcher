@@ -1,10 +1,10 @@
 # Documentation Index
 
 **Project:** Bangladesh Watcher — BanglayAI BUILD EVENT #1 (2027), Problem 01  
-**Status:** application built and verified locally (30 December 2026, Asia/Dhaka); deployment + demo upload + submission pending owner actions  
+**Status:** application built, tested and **live in production** at https://bangladesh-watcher.vercel.app (verified 31 December 2026, Asia/Dhaka); repository publication, demo upload and competition form remain owner actions
 **Deadline:** 7 January 2027, 11:59 PM Asia/Dhaka
 
-Start with the root [README](../README.md) for setup, verification results and screenshots. The [Final agent report](FINAL-AGENT-REPORT.md) (sections A–T) is the complete evidence-based record; [FINAL-SUBMISSION-CHECKLIST.md](delivery/FINAL-SUBMISSION-CHECKLIST.md) lists what remains for the owner.
+Start with the root [README](../README.md) for setup, verification results and screenshots. For the submission journey read the [publication audit](delivery/FINAL-PUBLICATION-AUDIT.md) and the [competition submission package](delivery/COMPETITION-SUBMISSION-PACKAGE.md); the [Final agent report](FINAL-AGENT-REPORT.md) (sections A–T) is the full evidence-based record.
 
 ## Final delivery artifacts
 
@@ -13,7 +13,11 @@ Start with the root [README](../README.md) for setup, verification results and s
 | [FINAL-AGENT-REPORT.md](FINAL-AGENT-REPORT.md) | Final post-build report (A–T): implementation, data audit, tests, known issues, scoring, deployment, demo, security, traceability, commands, evidence index |
 | [delivery/FINAL-SUBMISSION-CHECKLIST.md](delivery/FINAL-SUBMISSION-CHECKLIST.md) | Current readiness gates, evidence links, blocked deployment steps, submission-form text, owner-only actions |
 | [delivery/PRODUCTION-REPAIR-REPORT.md](delivery/PRODUCTION-REPAIR-REPORT.md) | Post-deployment incident report (31 Dec 2026): `FUNCTION_INVOCATION_FAILED` root cause, fix, tests, live verification; production is live at https://bangladesh-watcher.vercel.app |
-| [qa/screenshots-live/](qa/screenshots-live/) | Live production verification evidence (`live-report.json`, screenshots) |
+| [delivery/FINAL-PUBLICATION-AUDIT.md](delivery/FINAL-PUBLICATION-AUDIT.md) | Final security/publication audit (31 Dec 2026): findings register, gitleaks + dependency results, README/demo/production review, task split, owner checklist |
+| [delivery/COMPETITION-SUBMISSION-PACKAGE.md](delivery/COMPETITION-SUBMISSION-PACKAGE.md) | Ready-to-paste project descriptions (EN/BN), presentation summary, submission fields, video title/description/tags/thumbnail kit, owner action list |
+| [delivery/DEMO-VOICEOVER-BN.md](delivery/DEMO-VOICEOVER-BN.md) | Natural Bangla voice-over script (115 words, 11 timed windows) for the 55.07 s silent demo + non-destructive mux/burn-in steps |
+| [delivery/DEMO-SUBTITLES-BN.srt](delivery/DEMO-SUBTITLES-BN.srt) | Validated Bangla SRT subtitles (15 cues, 0–55.0 s) matching the voice-over |
+| [qa/screenshots-live/](qa/screenshots-live/) | Live production verification evidence (`live-report.json`, screenshots; refreshed 31 Dec 2026) |
 | [delivery/demo-script.md](delivery/demo-script.md) | Recorded 55.07 s demo: what is shown, aligned Bangla VO + English subtitle script, contingencies, re-record/upload steps |
 | [delivery/demo-shot-list.md](delivery/demo-shot-list.md) | Shot-by-shot account of the recorded MP4 with timestamps, actions, proof points, fallback shots |
 | [delivery/demo/bangladesh-watcher-demo.mp4](delivery/demo/bangladesh-watcher-demo.mp4) | Real app footage, 1280×720, 30 fps, 55.07 s, H.264, silent (5.9 MB) |

@@ -125,10 +125,12 @@ scripts/                       prepare-geography.py, check-geography.mjs, probes
 
 ## 5. Quick start
 
-Requirements: Node.js ≥ 22.22.0 (tested on 26.5.0), npm 11, internet access for live data; Python 3.12 + Shapely only if regenerating geography.
+Requirements: Node.js ≥ 22.22.0 (CI targets Node 24; developed on 26.5.0), npm 11, internet access for live data; Python 3.12 + Shapely only if regenerating geography.
 
 ```powershell
-npm install
+git clone https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher.git
+cd Competition-Project-Bangladesh-Watcher
+npm ci
 npm run dev        # http://127.0.0.1:5173 — Vite app + working /api/bmd-cap middleware
 npm run build      # typecheck + production build (PWA service worker included)
 npm run preview    # http://127.0.0.1:4173 — production build + /api/bmd-cap middleware
@@ -143,7 +145,7 @@ No API keys or environment variables are required for core features (`.env.examp
 | `npm run typecheck` | `tsc --noEmit` for app and node/test configs (strict, explicit `types`, no `baseUrl`) |
 | `npm run lint` | ESLint 10 flat config + typescript-eslint 8.77 |
 | `npm run format` / `format:check` | Prettier 3.10 |
-| `npm test` / `npm run test:coverage` | Vitest 5.1 unit/contract tests (157) + v8 coverage |
+| `npm test` / `npm run test:coverage` | Vitest 5.1 unit/contract tests (163 in 15 files) + v8 coverage |
 | `npm run test:e2e` | Playwright 26 tests (`webServer` starts preview; HTML + JSON reports) |
 | `npm run prepare:geography` | Rebuild COD-AB assets from cached/downloaded source files (`python scripts/prepare-geography.py`) |
 | `npm run check:geography` | 43 structural/reconciliation checks on bundled geography |
@@ -153,31 +155,31 @@ No API keys or environment variables are required for core features (`.env.examp
 | `node scripts/qa-smoke.mjs <url> <outDir>` | Route screenshots + console/error/overflow report at desktop and mobile |
 | `node scripts/record-demo.mjs <url>` | Records the live walkthrough to `docs/delivery/demo/*.webm` |
 
-## 6. Verification results (30 December 2026)
+## 6. Verification results (31 December 2026)
 
-Raw logs are stored in [docs/qa/final-verification/](docs/qa/final-verification/); Playwright JSON in [docs/qa/playwright-results.json](docs/qa/playwright-results.json).
+Raw logs are stored in [docs/qa/final-verification/](docs/qa/final-verification/), live production evidence in [docs/qa/screenshots-live/live-report.json](docs/qa/screenshots-live/live-report.json), and Playwright JSON in [docs/qa/playwright-results.json](docs/qa/playwright-results.json).
 
 | Check | Result |
 |---|---|
 | `npm run typecheck` | **Pass** (0 errors) |
 | `npm run lint` | **Pass** (0 errors, 0 warnings) |
 | `npm run format:check` | **Pass** |
-| `npx vitest run` | **157/157 tests passed**, 14 files (~5 s) |
-| `npx vitest run --coverage` | Statements **88.85%**, branches **84.13%**, functions **86.98%**, lines **93.08%** |
-| `npm run build` | **Pass** — 48 precache entries, 2 621.56 KiB; entry JS 192 KB gzip, lazy map 208 KB, lazy charts 125 KB |
-| `npx playwright test` | **26/26 passed** (15 app flows, 1 PWA/manifest/offline, 10 axe WCAG 2.2 AA) |
+| `npx vitest run` | **163/163 tests passed**, 15 files |
+| `npx vitest run --coverage` | Statements **88.86%**, branches **84.13%**, functions **86.98%**, lines **93.09%** |
+| `npm run build` | **Pass** — 48 precache entries, 2,621.56 KiB; entry JS 192 KB gzip, lazy map 208 KB, lazy charts 125 KB; `service-worker.js` generated |
+| `npx playwright test` (local run, 30 Dec 2026) | **26/26 passed** (15 app flows, 1 PWA/manifest/offline, 10 axe WCAG 2.2 AA) |
+| `node scripts/verify-production.mjs` (31 Dec 2026) | **10/10 routes** HTTP 200 with correct H1, 0 console errors, 0 page errors, 0 failed requests; providers 200; SW active; offline shell + CAP unverified; no `/api/` cached |
 | `node scripts/check-geography.mjs` | **Pass** — 43/43 checks |
 | `node scripts/probe-sources.mjs` (30 Dec 2026) | 27 probes: 25 pass, 2 expected failures (FFWC protected 403; DoE Node TLS), **0 core failures** |
-| `node scripts/check-docs.mjs` | **Pass** — 28 Markdown files, 218 local links, 68 external links |
+| `node scripts/check-docs.mjs` | **Pass** — see [docs-check.txt](docs/qa/final-verification/docs-check.txt) for current file/link counts |
 | `node scripts/check-consistency.mjs` | **Pass** — 158/158 checks against evidence |
-| `gitleaks git --all` (committed history) | **Clean** — no leaks found. A raw working-directory scan (not git-aware) additionally matches the untracked, git-ignored local `.env.local` and `.vercel/.env.production.local` files; they are never staged, read or committed |
+| `gitleaks git --all` (committed history) | **Clean** — 17 commits scanned, no leaks. A raw working-directory scan (not git-aware) additionally matches the untracked, git-ignored local `.env.local` and `.vercel/.env.production.local` files; they are never staged, read or committed |
 | `scripts/qa-smoke.mjs` (1366×900 + 390×844, 10 paths) | 20/20 routes render with H1, 0 console/page errors, 0 horizontal overflow |
 | Extra breakpoint check (`docs/qa/screenshots/extra-checks.json`) | No overflow or console errors at 360×800, 768×1024 and 1920×1080 on `/`, `/map`, `/alerts`, `/weather`; dark overview captured |
-| Docs / consistency / secrets | `check-docs` 29 files / 224 local links / 68 external links pass; `check-consistency` 158/158; gitleaks full history clean; tracked files contain no env/secret files |
 
 **E2E coverage highlights (`tests/e2e/`):** all routes + 404; mobile bottom nav/sheet at 390; location search (Bangla, aliases), selection, favourites, Escape focus restoration; default district; theme persistence + hazard visibility + clear-data dialog cancel; CAP live zero-active scoped copy + caveat + bulletin details (`lang="en"`); CAP confirmed-active fixture → count, card, enabled warning layer and exactly one extra map polygon (toggling removes it); stale CAP → no count/polygons; CAP 502 no-snapshot → unavailable; alert filters URL sync + reload + FFWC flood state; weather/air chart-table toggle and row counts; flood page no river numbers + 3 official links + helplines; earthquake filters; weather failure honesty; sources statuses/licences; PWA manifest/icons/SW/offline reload with `/api` absent from caches; axe on all 9 routes plus dark mode and picker dialog.
 
-**Not verified / not available in this environment:** deployed Vercel/Cloudflare URL (login required); Lighthouse CLI score (not run — bundle sizes, route loading, and axe are verified, but no Lighthouse number is claimed); screen-reader testing with a real AT (axe + semantic/keyboard checks only); real-device iOS/Android testing; CAP live *confirmed active* state against the real upstream feed (recent real feed has 0 active; active rendering is verified with controlled fixtures, and live text matches scoped copy).
+**Not verified / not claimed:** Lighthouse score (not run — bundle sizes, route loading, axe and production browser checks are verified, but no Lighthouse number is claimed); real screen-reader testing (axe + semantic/keyboard checks only); physical iOS/Android device testing; a live *confirmed-active* BMD CAP event (the real upstream feed has had zero temporally active alerts; confirmed-active rendering and polygons are verified with controlled fixtures and unit tests); the GitHub Actions CI workflow has not yet executed on GitHub (first run happens on the next push).
 
 ## 7. Deployment
 
@@ -191,7 +193,7 @@ Raw logs are stored in [docs/qa/final-verification/](docs/qa/final-verification/
 **Redeploying future changes:**
 
 ```powershell
-cd "F:\BanglaAiCompetation(Bangladesh Watcher )"
+cd Competition-Project-Bangladesh-Watcher     # your local clone
 npm run typecheck; npm run lint; npx vitest run; npm run build
 git add -A; git commit -m "..."; git push origin main
 npx vercel deploy --prod --yes          # existing linked project; no new project needed
@@ -207,7 +209,7 @@ No environment variables are required. `vercel.json` sets the Vite build (`npm r
 - **File:** [docs/delivery/demo/bangladesh-watcher-demo.mp4](docs/delivery/demo/bangladesh-watcher-demo.mp4) — H.264, 1280×720, 30 fps, **55.07 s**, silent (no voice-over yet).
 - **How it was made:** Playwright recorded the production build against live APIs with no route mocking (`scripts/record-demo.mjs`); the 64.5 s WebM capture was transcoded with a constant 1.11× time-compression (`setpts=0.9*PTS`) and the first 3.0 s of initial page load trimmed, with no content cuts and no composited UI, to fit the ≤ 60 s limit. All numbers, cards, warnings and states on screen are real live responses from recording time (29 Dec 2026).
 - **Shown in order:** Overview (Dhaka, live weather/air/CAP scoped state/map/timeline/flood/earthquakes/sources) → location picker search “Rangpur” → Rangpur overview → Alerts filters → Map with quake layer toggle → Weather chart/table toggle + 5-day outlook → Air quality → Flood honest FFWC page → Sources status/licences → Settings dark theme → dark Overview.
-- **Still to do (owner):** add Bangla voice-over + English subtitles using [docs/delivery/demo-script.md](docs/delivery/demo-script.md) (timings aligned to the recording), or upload the silent MP4 as-is; upload to an organiser-accepted host with public/logged-out access and add the URL to the report/README. No video URL exists yet.
+- **Still to do (owner):** optionally record the Bangla voice-over using [docs/delivery/DEMO-VOICEOVER-BN.md](docs/delivery/DEMO-VOICEOVER-BN.md) + [docs/delivery/DEMO-SUBTITLES-BN.srt](docs/delivery/DEMO-SUBTITLES-BN.srt) (do not overwrite the silent master), or upload the silent MP4 as-is; upload to an organiser-accepted host with public/logged-out access and add the real URL to the report/README. No uploaded video URL exists yet. Upload kit: [docs/delivery/COMPETITION-SUBMISSION-PACKAGE.md](docs/delivery/COMPETITION-SUBMISSION-PACKAGE.md).
 
 ## 9. Known limitations and honest boundaries
 
@@ -218,7 +220,8 @@ No environment variables are required. `vercel.json` sets the Vite build (`npm r
 - **Geography:** boundaries simplified for web display; admin-3 Bangla names are not curated (English names shown for upazilas/city corporations); 83 units use representative points inside their polygon (not a capital).
 - **Accessibility:** axe reports 0 serious/critical across routes and dialogs, keyboard navigation and focus management verified in Chromium; no screen-reader or real-device pass yet.
 - **Performance:** no Lighthouse score measured; initial entry 192 KB gzip + lazy map/chart chunks; local throttled measurement was variable and is not claimed as a score.
-- **Hosting:** not deployed (auth missing); repo still private.
+- **Repository visibility:** production is live on Vercel (see §7); the GitHub repository is still **private** pending owner approval of the public-release audit ([docs/delivery/FINAL-PUBLICATION-AUDIT.md](docs/delivery/FINAL-PUBLICATION-AUDIT.md)).
+- **Public-release metadata:** all 17 existing commits carry the owner's Git author name/email in commit metadata; this is normal Git metadata, not a credential, but the owner should decide before publishing whether that email may be public (rewriting history is not done by the agent). Details in the publication audit.
 - **Participation/outcome:** Telegram poll and community voting are owner actions and are counted as 0 until genuinely earned.
 - **Historical security note:** two expired HDX presigned URLs from pre-build probe evidence (25 Dec 2026) remain in git history; both return 403, current evidence is clean, `.gitleaksignore` documents them, and history was intentionally not rewritten. See [PRE-BUILD-FINAL-CLOSEOUT.md](docs/PRE-BUILD-FINAL-CLOSEOUT.md).
 

@@ -1,6 +1,6 @@
 # Final Agent Report — Bangladesh Watcher
 
-**Report date:** 30 December 2026 (Asia/Dhaka) — post-build final report; supersedes the pre-build report of 25 December 2026  
+**Report date:** 30 December 2026 (Asia/Dhaka) — post-build final report; supersedes the pre-build report of 25 December 2026. **Post-deployment update (31 Dec 2026):** the app is now live at https://bangladesh-watcher.vercel.app after the `/api/bmd-cap` production incident was repaired and verified — see [delivery/PRODUCTION-REPAIR-REPORT.md](delivery/PRODUCTION-REPAIR-REPORT.md) and [delivery/FINAL-PUBLICATION-AUDIT.md](delivery/FINAL-PUBLICATION-AUDIT.md). Statements below about “not deployed” describe the 30 Dec state before that repair.
 **Competition:** BanglayAI BUILD EVENT #1 (2027) — Problem 01, Bangladesh Watcher  
 **Deadline:** 7 January 2027, 11:59 PM Asia/Dhaka  
 **Build execution:** 27–30 December 2026 under explicit owner early-build authorisation (owner stated organiser approval; the original 1 January gate was waived by the owner)  

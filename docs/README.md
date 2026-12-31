@@ -12,6 +12,8 @@ Start with the root [README](../README.md) for setup, verification results and s
 |---|---|
 | [FINAL-AGENT-REPORT.md](FINAL-AGENT-REPORT.md) | Final post-build report (A–T): implementation, data audit, tests, known issues, scoring, deployment, demo, security, traceability, commands, evidence index |
 | [delivery/FINAL-SUBMISSION-CHECKLIST.md](delivery/FINAL-SUBMISSION-CHECKLIST.md) | Current readiness gates, evidence links, blocked deployment steps, submission-form text, owner-only actions |
+| [delivery/PRODUCTION-REPAIR-REPORT.md](delivery/PRODUCTION-REPAIR-REPORT.md) | Post-deployment incident report (31 Dec 2026): `FUNCTION_INVOCATION_FAILED` root cause, fix, tests, live verification; production is live at https://bangladesh-watcher.vercel.app |
+| [qa/screenshots-live/](qa/screenshots-live/) | Live production verification evidence (`live-report.json`, screenshots) |
 | [delivery/demo-script.md](delivery/demo-script.md) | Recorded 55.07 s demo: what is shown, aligned Bangla VO + English subtitle script, contingencies, re-record/upload steps |
 | [delivery/demo-shot-list.md](delivery/demo-shot-list.md) | Shot-by-shot account of the recorded MP4 with timestamps, actions, proof points, fallback shots |
 | [delivery/demo/bangladesh-watcher-demo.mp4](delivery/demo/bangladesh-watcher-demo.mp4) | Real app footage, 1280×720, 30 fps, 55.07 s, H.264, silent (5.9 MB) |

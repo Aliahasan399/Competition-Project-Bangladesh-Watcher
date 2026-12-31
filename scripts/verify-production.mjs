@@ -44,7 +44,8 @@ page.on('console', (message) => {
 page.on('pageerror', (error) => pageErrors.push(String(error).slice(0, 300)));
 page.on('requestfailed', (request) => {
   const failure = request.failure()?.errorText ?? '';
-  if (!failure.includes('ERR_ABORTED')) failedRequests.push(`${request.method()} ${request.url().slice(0, 120)} ${failure}`);
+  if (!failure.includes('ERR_ABORTED'))
+    failedRequests.push(`${request.method()} ${request.url().slice(0, 120)} ${failure}`);
 });
 page.on('response', (response) => {
   const url = response.url();
@@ -64,13 +65,17 @@ for (const [route, slug] of ROUTES) {
   await page.getByRole('heading', { level: 1 }).waitFor({ state: 'visible', timeout: 30_000 });
   // Give live provider queries time to settle (success or honest error state).
   if (route === '/') {
-    await page.locator('.weather-hero-main').waitFor({ state: 'visible', timeout: 30_000 }).catch(() => {});
+    await page
+      .locator('.weather-hero-main')
+      .waitFor({ state: 'visible', timeout: 30_000 })
+      .catch(() => {});
     await page.waitForTimeout(1800);
   } else {
     await page.waitForTimeout(2600);
   }
   const details = await page.evaluate(() => {
-    const text = (selector) => document.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim().slice(0, 220) ?? null;
+    const text = (selector) =>
+      document.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim().slice(0, 220) ?? null;
     return {
       h1: text('h1'),
       lang: document.documentElement.lang,
@@ -81,7 +86,9 @@ for (const [route, slug] of ROUTES) {
       capCard: text('[aria-labelledby="alerts-card-title"]'),
       mapPreview: Boolean(document.querySelector('.leaflet-container')),
       alertCards: document.querySelectorAll('article.alert-card').length,
-      summaryCounts: Array.from(document.querySelectorAll('.summary-count strong')).map((el) => el.textContent?.trim()),
+      summaryCounts: Array.from(document.querySelectorAll('.summary-count strong')).map((el) =>
+        el.textContent?.trim(),
+      ),
       quakeItems: document.querySelectorAll('.list-reset > li article').length,
       forecastDays: document.querySelectorAll('.forecast-day').length,
       pollutants: document.querySelectorAll('.pollutant').length,
@@ -108,7 +115,9 @@ for (const [route, slug] of ROUTES) {
 await page.goto(base + '/', { waitUntil: 'domcontentloaded', timeout: 60_000 });
 await page.getByRole('heading', { level: 1 }).waitFor({ state: 'visible', timeout: 30_000 });
 const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
-const manifestResponse = await context.request.get(new URL(manifestHref ?? '/manifest.webmanifest', base).toString());
+const manifestResponse = await context.request.get(
+  new URL(manifestHref ?? '/manifest.webmanifest', base).toString(),
+);
 const manifest = await manifestResponse.json();
 const iconStatuses = [];
 for (const icon of manifest.icons ?? []) {

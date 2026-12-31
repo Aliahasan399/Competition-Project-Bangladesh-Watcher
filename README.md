@@ -5,16 +5,16 @@
 
 Bangladesh Watcher is a Bangla-first situation-monitoring PWA for Bangladesh. It brings live weather, modeled air quality, reported earthquakes and official BMD CAP warnings into one district-aware dashboard — and keeps official warnings, forecasts, models and reported events visibly separate. It is an information product, **not** an official warning authority.
 
-| Item | Status (30 December 2026, Asia/Dhaka) |
+| Item | Status (31 December 2026, Asia/Dhaka) |
 |---|---|
 | Competition | BanglayAI BUILD EVENT #1 (2027) — Problem 01 |
 | Deadline | 7 January 2027, 11:59 PM Asia/Dhaka |
-| Application | **Built and verified locally** — React 19 + TypeScript 6 + Vite 8 PWA, 9 routes + 404, serverless CAP proxy |
-| Unit tests | **157 passed / 157**, 14 files; coverage: 88.85% statements, 84.13% branches, 86.98% functions, 93.08% lines |
-| Browser E2E + PWA + axe | **26 passed / 26** (Playwright 1.66, production preview build; includes controlled CAP fixtures, offline reload, 10 axe WCAG 2.2 A/AA runs) |
-| Live data | Open-Meteo weather, Open-Meteo/CAMS air quality, USGS earthquakes, BMD CAP via same-origin proxy — all live-tested |
-| Demo video | **Recorded locally** — real, unedited app footage, 58.07 s, 1280×720 H.264 MP4: [docs/delivery/demo/bangladesh-watcher-demo.mp4](docs/delivery/demo/bangladesh-watcher-demo.mp4). Voice-over/upload pending owner |
-| Live URL | **Pending** — Vercel/Cloudflare credentials are not available in this environment (`vercel whoami` → logged out; temporary deploy rejected). See [Deployment](#deployment) |
+| Application | **Built, verified and deployed** — React 19 + TypeScript 6 + Vite 8 PWA, 9 routes + 404, serverless CAP proxy |
+| Live URL | **https://bangladesh-watcher.vercel.app** — Vercel production (`mlr-hatori/bangladesh-watcher`); `/api/bmd-cap` repaired and verified 200 OK. Incident + repair: [docs/delivery/PRODUCTION-REPAIR-REPORT.md](docs/delivery/PRODUCTION-REPAIR-REPORT.md) |
+| Live data | Open-Meteo weather, Open-Meteo/CAMS air quality, USGS earthquakes, BMD CAP via same-origin proxy — all live-verified from production |
+| Unit tests | **163 passed / 163**, 15 files; coverage: 88.86% statements, 84.13% branches, 86.98% functions, 93.09% lines |
+| Browser E2E + PWA + axe | **26 passed / 26** locally (Playwright 1.66, production preview build; controlled CAP fixtures, offline reload, 10 axe WCAG 2.2 A/AA runs) + production live verification (10 routes, 0 console/page errors, PWA/SW/offline checks) |
+| Demo video | **Recorded locally** — real, unedited app footage, 55.07 s (final trimmed MP4), 1280×720 H.264: [docs/delivery/demo/bangladesh-watcher-demo.mp4](docs/delivery/demo/bangladesh-watcher-demo.mp4). Voice-over/upload pending owner |
 | Repository | https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher — **private** until the final security audit/publication step |
 | Build authorisation | Owner granted explicit early-build authorisation (organizer approval claimed by owner); work executed Dec 27–30, 2026 |
 
@@ -181,32 +181,31 @@ Raw logs are stored in [docs/qa/final-verification/](docs/qa/final-verification/
 
 ## 7. Deployment
 
-**Status: pending — blocked on hosting authentication, not on code.**
+**Status: LIVE in production on Vercel** — project `mlr-hatori/bangladesh-watcher`, production alias **https://bangladesh-watcher.vercel.app**.
 
-Attempts made on 27–30 Dec 2026: no `VERCEL_TOKEN`, no `~/.vercel/auth.json`, `npx vercel whoami` → *Logged out*; `npx vercel deploy --temporary --yes` → Vercel API 403 `login_required` (“temporary deployments aren't available for this request”); no Cloudflare API token present. No fabricated URL is recorded anywhere.
+- **First deployment (30 Dec 2026, commit `0c916d2`):** frontend `● Ready`, but `GET /api/bmd-cap` returned HTTP 500 `FUNCTION_INVOCATION_FAILED`. Root cause: the compiled ESM serverless entry imported `../server/bmdCapHttp` without a file extension, which Node's ESM loader rejects at module load (`ERR_MODULE_NOT_FOUND`). Not an upstream BMD outage.
+- **Repair (31 Dec 2026):** explicit `.js` specifiers across the serverless import chain (`df7cff4`), a compiled-handler Node-ESM regression test, structural HTTP types removing `node:http` type diagnostics (`26f7594`), and CSP `font-src 'self' data:` so Vite's inlined Latin-ext font subset loads (`da71f8d`, found during live verification). Full incident report: [docs/delivery/PRODUCTION-REPAIR-REPORT.md](docs/delivery/PRODUCTION-REPAIR-REPORT.md).
+- **Final deployment:** commit `da71f8d` → `https://bangladesh-watcher-88infgcxu-mlr-hatori.vercel.app` (`dpl_8AhSiWB6qwi5sbeXN2rvLnAcPHfX`), aliased to `https://bangladesh-watcher.vercel.app`; build log clean (0 TS diagnostics), function `λ api/bmd-cap (154.22KB) [iad1]`, 48 precache entries.
+- **Verified live (31 Dec 2026):** `GET /api/bmd-cap` → **200 OK** JSON (5 parsed BMD CAP alerts: 4 alert + 1 update, bilingual, 0 warnings, no error envelope); `POST /api/bmd-cap` → 405 `Allow: GET`, `no-store`; all 9 routes + 404 load directly; Open-Meteo weather/air and USGS requests HTTP 200; service worker active, prefetched shell, `/api/` absent from caches; offline reload shows the shell + unverified CAP notice; HTTPS/HSTS/CSP/security headers present; browser console has 0 errors across the checks. Evidence: [docs/qa/screenshots-live/live-report.json](docs/qa/screenshots-live/live-report.json) and `docs/qa/screenshots-live/*.png`.
 
-**Exact owner steps (≈3 minutes once logged in):**
+**Redeploying future changes:**
 
 ```powershell
-cd "F:\BanglaAiCompetation(Bangladesh Watcher )"   # or clone on the deploy machine
-npx vercel login          # browser approval by account owner
-npx vercel link           # create/link the Vercel project
-npx vercel deploy --prod  # uses vercel.json: Vite build → dist; api/bmd-cap.ts → /api/bmd-cap
+cd "F:\BanglaAiCompetation(Bangladesh Watcher )"
+npm run typecheck; npm run lint; npx vitest run; npm run build
+git add -A; git commit -m "..."; git push origin main
+npx vercel deploy --prod --yes          # existing linked project; no new project needed
+node scripts/verify-production.mjs https://bangladesh-watcher.vercel.app docs/qa/screenshots-live
 ```
 
-Or import the private GitHub repo in the Vercel dashboard (Framework preset **Vite**; build `npm run build`; output `dist`; no env vars). After deploy verify:
+No environment variables are required. `vercel.json` sets the Vite build (`npm run build` → `dist`), SPA fallback rewrite for non-API routes, immutable asset caching, `no-cache` for `/sw.js`, and security headers (CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`). Cloudflare Pages + Functions remains an unused fallback.
 
-1. `GET /` → 200; all nine routes load directly (SPA rewrite) e.g. `/alerts`, `/map?loc=BGD.007.007`.
-2. `GET /api/bmd-cap` → 200 JSON with `alerts` (live proxy; Vercel Node function). If it fails, check Vercel Function logs and that `server/` + `src/types/cap.ts` were included in the deployment bundle.
-3. Confirm security headers (CSP, X-Frame-Options, etc.) and that the service worker does not cache `/api/bmd-cap`.
-4. Record the real URL in README/report/demo description; then (after the final public-release check) make the repository public.
-
-Cloudflare Pages + Functions is the documented fallback (wrap `server/bmdCapHttp.ts`); not configured or attempted. `vercel.json` sets the SPA fallback rewrite `/((?!api/).*) → /index.html`.
+**Still pending (owner):** repository publication, demo video upload, competition form submission, Telegram poll and community voting (see section 12).
 
 ## 8. Demo video
 
-- **File:** [docs/delivery/demo/bangladesh-watcher-demo.mp4](docs/delivery/demo/bangladesh-watcher-demo.mp4) — H.264, 1280×720, 30 fps, **58.07 s**, silent (no voice-over yet).
-- **How it was made:** Playwright recorded the production build against live APIs with no route mocking (`scripts/record-demo.mjs`); the 64.5 s WebM capture was transcoded with a constant 1.11× time-compression (`setpts=0.9*PTS`, no cuts, no composited UI) to fit the ≤ 60 s limit. All numbers, cards, warnings and states on screen are real live responses from recording time (29 Dec 2026).
+- **File:** [docs/delivery/demo/bangladesh-watcher-demo.mp4](docs/delivery/demo/bangladesh-watcher-demo.mp4) — H.264, 1280×720, 30 fps, **55.07 s**, silent (no voice-over yet).
+- **How it was made:** Playwright recorded the production build against live APIs with no route mocking (`scripts/record-demo.mjs`); the 64.5 s WebM capture was transcoded with a constant 1.11× time-compression (`setpts=0.9*PTS`) and the first 3.0 s of initial page load trimmed, with no content cuts and no composited UI, to fit the ≤ 60 s limit. All numbers, cards, warnings and states on screen are real live responses from recording time (29 Dec 2026).
 - **Shown in order:** Overview (Dhaka, live weather/air/CAP scoped state/map/timeline/flood/earthquakes/sources) → location picker search “Rangpur” → Rangpur overview → Alerts filters → Map with quake layer toggle → Weather chart/table toggle + 5-day outlook → Air quality → Flood honest FFWC page → Sources status/licences → Settings dark theme → dark Overview.
 - **Still to do (owner):** add Bangla voice-over + English subtitles using [docs/delivery/demo-script.md](docs/delivery/demo-script.md) (timings aligned to the recording), or upload the silent MP4 as-is; upload to an organiser-accepted host with public/logged-out access and add the URL to the report/README. No video URL exists yet.
 
@@ -233,6 +232,7 @@ Cloudflare Pages + Functions is the documented fallback (wrap `server/bmdCapHttp
 
 ## 11. Documentation
 
+- **Production repair:** [docs/delivery/PRODUCTION-REPAIR-REPORT.md](docs/delivery/PRODUCTION-REPAIR-REPORT.md) — root cause, fix, tests, deployments, live verification of the `/api/bmd-cap` incident (31 Dec 2026)
 - **Final report:** [docs/FINAL-AGENT-REPORT.md](docs/FINAL-AGENT-REPORT.md) (sections A–T, actual results and evidence)
 - **Final submission checklist:** [docs/delivery/FINAL-SUBMISSION-CHECKLIST.md](docs/delivery/FINAL-SUBMISSION-CHECKLIST.md)
 - **Demo script:** [docs/delivery/demo-script.md](docs/delivery/demo-script.md) · **Shot list:** [docs/delivery/demo-shot-list.md](docs/delivery/demo-shot-list.md)

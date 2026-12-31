@@ -1,8 +1,22 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import { CapUpstreamError, fetchBmdCap, type BmdCapFetchOptions } from './bmdCapCore.js';
 
+/**
+ * Minimal structural HTTP types so the serverless entry compiles cleanly in
+ * Vercel's function build without depending on @types/node. Node's
+ * IncomingMessage/ServerResponse satisfy these shapes.
+ */
+export interface HttpRequestLike {
+  method?: string;
+}
+
+export interface HttpResponseLike {
+  statusCode: number;
+  setHeader(name: string, value: string | number | readonly string[]): unknown;
+  end(chunk?: string): unknown;
+}
+
 function sendJson(
-  res: ServerResponse,
+  res: HttpResponseLike,
   status: number,
   body: unknown,
   extraHeaders: Record<string, string> = {},
@@ -16,8 +30,8 @@ function sendJson(
 }
 
 export async function handleBmdCapHttp(
-  req: IncomingMessage,
-  res: ServerResponse,
+  req: HttpRequestLike,
+  res: HttpResponseLike,
   options: BmdCapFetchOptions = {},
 ): Promise<void> {
   if (req.method !== 'GET') {

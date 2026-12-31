@@ -1,6 +1,5 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleBmdCapHttp } from '../server/bmdCapHttp.js';
+import { handleBmdCapHttp, type HttpRequestLike, type HttpResponseLike } from '../server/bmdCapHttp.js';
 
-export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+export default async function handler(req: HttpRequestLike, res: HttpResponseLike): Promise<void> {
   await handleBmdCapHttp(req, res);
 }

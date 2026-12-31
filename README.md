@@ -170,10 +170,10 @@ Raw logs are stored in [docs/qa/final-verification/](docs/qa/final-verification/
 | `node scripts/probe-sources.mjs` (30 Dec 2026) | 27 probes: 25 pass, 2 expected failures (FFWC protected 403; DoE Node TLS), **0 core failures** |
 | `node scripts/check-docs.mjs` | **Pass** — 28 Markdown files, 218 local links, 68 external links |
 | `node scripts/check-consistency.mjs` | **Pass** — 158/158 checks against evidence |
-| `gitleaks dir` + `gitleaks git --all` | **Clean** — no leaks found (current tree + full history) |
+| `gitleaks git --all` (committed history) | **Clean** — no leaks found. A raw working-directory scan (not git-aware) additionally matches the untracked, git-ignored local `.env.local` and `.vercel/.env.production.local` files; they are never staged, read or committed |
 | `scripts/qa-smoke.mjs` (1366×900 + 390×844, 10 paths) | 20/20 routes render with H1, 0 console/page errors, 0 horizontal overflow |
 | Extra breakpoint check (`docs/qa/screenshots/extra-checks.json`) | No overflow or console errors at 360×800, 768×1024 and 1920×1080 on `/`, `/map`, `/alerts`, `/weather`; dark overview captured |
-| Docs / consistency / secrets | `check-docs` 28 files / 218 local links / 68 external links pass; `check-consistency` 158/158; gitleaks dir + full history clean |
+| Docs / consistency / secrets | `check-docs` 29 files / 224 local links / 68 external links pass; `check-consistency` 158/158; gitleaks full history clean; tracked files contain no env/secret files |
 
 **E2E coverage highlights (`tests/e2e/`):** all routes + 404; mobile bottom nav/sheet at 390; location search (Bangla, aliases), selection, favourites, Escape focus restoration; default district; theme persistence + hazard visibility + clear-data dialog cancel; CAP live zero-active scoped copy + caveat + bulletin details (`lang="en"`); CAP confirmed-active fixture → count, card, enabled warning layer and exactly one extra map polygon (toggling removes it); stale CAP → no count/polygons; CAP 502 no-snapshot → unavailable; alert filters URL sync + reload + FFWC flood state; weather/air chart-table toggle and row counts; flood page no river numbers + 3 official links + helplines; earthquake filters; weather failure honesty; sources statuses/licences; PWA manifest/icons/SW/offline reload with `/api` absent from caches; axe on all 9 routes plus dark mode and picker dialog.
 
@@ -226,7 +226,7 @@ No environment variables are required. `vercel.json` sets the Vite build (`npm r
 
 - No accounts, analytics, ads or tracking; preferences and last-good snapshots live only in browser storage; geolocation is opt-in, in-memory, browser-only, and never sent to the app origin.
 - All external JSON/XML is validated (Zod for JSON; allow-lists, size caps and sanitisation for CAP XML); text is rendered as React text (no `dangerouslySetInnerHTML`); external links use `rel="noopener noreferrer"`.
-- No secrets in the repo or client bundle; `.env*` ignored except `.env.example`; gitleaks (default + custom Keenable/FFWC-header rules) clean on current tree and history.
+- No secrets in the repo or client bundle; `.env*` ignored except `.env.example`; gitleaks (default + custom Keenable/FFWC-header rules) clean on committed history; local `.env.local` and `.vercel/` files remain untracked and ignored.
 - **Attribution:** “Weather data by Open-Meteo.com”; “Air quality: Open-Meteo + CAMS global atmospheric composition forecasts (ECMWF/Copernicus)”; USGS Earthquake Hazards Program; Bangladesh Meteorological Department (BMD) CAP Alerts; “Administrative boundaries and capitals: OCHA ROAP / Bangladesh Bureau of Statistics (BBS), COD-AB Bangladesh v01, CC BY-IGO” (simplified geometry, representative points, curated Bangla names for divisions/districts); Leaflet (BSD-2-Clause); Lucide (ISC); Anek Bangla, Hind Siliguri, IBM Plex Mono (SIL OFL 1.1). No map tiles are used.
 - No project code licence has been chosen yet; the owner should add one (e.g., MIT) before making the repository public. Data remains under its own licences.
 

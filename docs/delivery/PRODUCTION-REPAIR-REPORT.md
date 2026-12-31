@@ -121,6 +121,7 @@ Existing CAP state-machine tests (31 tests incl. CAP-SM-01…27, real 27 Dec fee
 - Pre-existing commit before the incident: `0c916d2 chore: ignore local Vercel and environment files`.
 - No force-push, no history rewrite, no reset; no unrelated user work was present or discarded.
 - `.env.local`, `.vercel/` (including pulled `.env.production.local`) were never staged or printed; `.gitignore` protections remain unchanged.
+- Secret scan: `gitleaks git . --all` (committed history) is clean. A raw working-directory `gitleaks dir` scan (not git-aware) matches only the untracked, git-ignored local `.env.local` and `.vercel/.env.production.local` files; their values were never read, printed or staged (tracked env/vercel files: 0).
 - Working tree clean at the end of the docs commit (`git status -sb` → `## main...origin/main`).
 
 ## F. Production deployment

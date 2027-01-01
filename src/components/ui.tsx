@@ -61,6 +61,14 @@ export const DATA_KIND_TO_BADGE: Record<DataKind, KindBadgeKind> = {
 };
 
 /* ── Freshness pill ──────────────────────────────────────────────────── */
+const FRESHNESS_PILL_PREFIX = 'শেষ চেক: ';
+
+export function freshnessPillText(freshness: Freshness, offline = false, label?: string): string {
+  if (label) return label;
+  if (offline) return 'অফলাইন';
+  return `${FRESHNESS_PILL_PREFIX}${FRESHNESS_LABEL_BN[freshness]}`;
+}
+
 export function FreshnessPill({
   freshness,
   offline = false,
@@ -71,7 +79,7 @@ export function FreshnessPill({
   label?: string;
 }) {
   const key = offline ? 'offline' : freshness;
-  const text = label ?? (offline ? 'অফলাইন' : FRESHNESS_LABEL_BN[freshness]);
+  const text = freshnessPillText(freshness, offline, label);
   return (
     <span className={cx('pill', `pill-${key}`)}>
       <span className={cx('dot', offline ? 'dot-info' : `dot-${freshness}`)} aria-hidden="true" />
@@ -117,7 +125,7 @@ export function SourceFooter({
         {note ? ` · ${note}` : ''}
       </div>
       <div>
-        সূত্রের সময়: {formatDhakaDateTime(meta.sourceUpdatedAt, { compact: true })} · সংগ্রহ:{' '}
+        সূত্রের সময়: {formatDhakaDateTime(meta.sourceUpdatedAt, { compact: true })} · শেষ সংগ্রহ:{' '}
         {formatDhakaDateTime(meta.fetchedAt, { compact: true })} ·{' '}
         <ExternalLink href={meta.sourceUrl}>{linkLabel}</ExternalLink>
       </div>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FRESHNESS_LABEL_BN, PROVIDER_FRESHNESS_MS, getFreshness } from './freshness';
+import { freshnessPillText } from '../components/ui';
 
 describe('freshness computation', () => {
   const now = new Date('2026-12-25T08:00:00.000Z');
@@ -32,5 +33,8 @@ describe('freshness computation', () => {
     expect(PROVIDER_FRESHNESS_MS.usgs.agingForMs).toBe(20 * 60_000);
     expect(PROVIDER_FRESHNESS_MS['bmd-cap'].freshForMs).toBe(6 * 60_000);
     expect(FRESHNESS_LABEL_BN).toEqual({ fresh: 'হালনাগাদ', aging: 'কিছুটা পুরোনো', stale: 'পুরোনো' });
+    expect(freshnessPillText('fresh')).toBe('শেষ চেক: হালনাগাদ');
+    expect(freshnessPillText('fresh', true)).toBe('অফলাইন');
+    expect(freshnessPillText('stale', false, 'পুরোনো — যাচাইকৃত নয়')).toBe('পুরোনো — যাচাইকৃত নয়');
   });
 });

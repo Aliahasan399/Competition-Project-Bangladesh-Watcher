@@ -1,5 +1,7 @@
 # Final Publication Audit — Bangladesh Watcher
 
+> **Status update (2 January 2027):** the repository is now **public** (it was found visible during the audit window; the agent did not change visibility). The "private" wording below reflects audit time only. See [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md) for current status.
+
 **Audit date:** 31 December 2026 (Asia/Dhaka)  
 **Repository:** https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher — branch `main`, **private at audit time**  
 **Audit base commit:** `0358033` (17 commits, one branch, no tags, no stashes)  

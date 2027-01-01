@@ -1,5 +1,7 @@
 # Competition Submission Package — Bangladesh Watcher
 
+> **Status update (2 January 2027):** the repository is **public**; production re-verified after the `3226a07` redeploy; a Bangla-narrated demo MP4 exists alongside the silent master (playback unverified). See [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
+
 **Event:** BanglayAI BUILD EVENT #1 (2027) — Problem 01, Bangladesh Watcher  
 **Deadline:** 7 January 2027, 11:59 PM Asia/Dhaka (recommended internal submission: 6:00 PM)  
 **Live app:** https://bangladesh-watcher.vercel.app  

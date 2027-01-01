@@ -1,5 +1,7 @@
 # Final Submission Checklist — Bangladesh Watcher
 
+> **Status update (2 January 2027):** repository publication is complete (public) and production was re-verified after the `3226a07` redeploy. Wording below about repository publication pending is superseded — see [FINAL-RELEASE-READINESS.md](FINAL-RELEASE-READINESS.md).
+
 **Competition:** BanglayAI BUILD EVENT #1 (2027) — Problem 01, Bangladesh Watcher  
 **Deadline:** 7 January 2027, 11:59 PM Asia/Dhaka  
 **Checklist date:** 30 December 2026 (Asia/Dhaka) — supersedes the pre-build [submission-checklist.md](submission-checklist.md)  

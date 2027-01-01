@@ -5,20 +5,21 @@
 
 Bangladesh Watcher is a Bangla-first situation-monitoring PWA for Bangladesh. It brings live weather, modeled air quality, reported earthquakes and official BMD CAP warnings into one district-aware dashboard — and keeps official warnings, forecasts, models and reported events visibly separate. It is an information product, **not** an official warning authority.
 
-| Item | Status (31 December 2026, Asia/Dhaka) |
+| Item | Status (2 January 2027, Asia/Dhaka) |
 |---|---|
 | Competition | BanglayAI BUILD EVENT #1 (2027) — Problem 01 |
 | Deadline | 7 January 2027, 11:59 PM Asia/Dhaka |
 | Application | **Built, verified and deployed** — React 19 + TypeScript 6 + Vite 8 PWA, 9 routes + 404, serverless CAP proxy |
-| Live URL | **https://bangladesh-watcher.vercel.app** — Vercel production (`mlr-hatori/bangladesh-watcher`); `/api/bmd-cap` repaired and verified 200 OK. Incident + repair: [docs/delivery/PRODUCTION-REPAIR-REPORT.md](docs/delivery/PRODUCTION-REPAIR-REPORT.md) |
+| Live URL | **https://bangladesh-watcher.vercel.app** — Vercel production (`mlr-hatori/bangladesh-watcher`); `/api/bmd-cap` repaired and verified 200 OK. Incident + repair: [docs/delivery/PRODUCTION-REPAIR-REPORT.md](docs/delivery/PRODUCTION-REPAIR-REPORT.md). Latest release fix `3226a07` (check-time freshness wording + active-worker cache header) deployed as `dpl_HhUqqMLApcZGt1DcQWhBnBa3AbeS` and re-verified 2 Jan 2027 |
 | Live data | Open-Meteo weather, Open-Meteo/CAMS air quality, USGS earthquakes, BMD CAP via same-origin proxy — all live-verified from production |
 | Unit tests | **163 passed / 163**, 15 files; coverage: 88.86% statements, 84.13% branches, 86.98% functions, 93.09% lines |
 | Browser E2E + PWA + axe | **26 passed / 26** locally (Playwright 1.66, production preview build; controlled CAP fixtures, offline reload, 10 axe WCAG 2.2 A/AA runs) + production live verification (10 routes, 0 console/page errors, PWA/SW/offline checks) |
-| Demo video | **Recorded locally** — real, unedited app footage, 55.07 s (final trimmed MP4), 1280×720 H.264: [docs/delivery/demo/bangladesh-watcher-demo.mp4](docs/delivery/demo/bangladesh-watcher-demo.mp4). Voice-over/upload pending owner |
-| Repository | https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher — **private** until the final security audit/publication step |
+| Demo video | **Recorded locally** — real, unedited app footage, 55.07 s (final trimmed MP4), 1280×720 H.264: [docs/delivery/demo/bangladesh-watcher-demo.mp4](docs/delivery/demo/bangladesh-watcher-demo.mp4). A Bangla voice-over (IndicF5 TTS) and a narrated MP4 were generated 1 Jan 2027 (`docs/delivery/VOICE-GENERATION-FINAL-REPORT.md`, untracked); **playback unverified** and voice files uncommitted (owner approval required). Upload pending owner |
+| Repository | https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher — **public** (it is visible on GitHub as confirmed in the 31 December publication audit; visibility was not changed by the agent) |
 | Build authorisation | Owner granted explicit early-build authorisation (organizer approval claimed by owner); work executed Dec 27–30, 2026 |
 
-Full evidence-based report: [docs/FINAL-AGENT-REPORT.md](docs/FINAL-AGENT-REPORT.md).  
+Full evidence-based report: [docs/FINAL-AGENT-REPORT.md](docs/FINAL-AGENT-REPORT.md) (30 December, historical).  
+Final release-readiness pass: [docs/delivery/FINAL-RELEASE-READINESS.md](docs/delivery/FINAL-RELEASE-READINESS.md) (2 January 2027).  
 Pre-build research and plans: [PRE-BUILD-FINAL-CLOSEOUT.md](docs/PRE-BUILD-FINAL-CLOSEOUT.md), [PRE-BUILD-AUDIT-02.md](docs/PRE-BUILD-AUDIT-02.md).
 
 ---
@@ -155,7 +156,7 @@ No API keys or environment variables are required for core features (`.env.examp
 | `node scripts/qa-smoke.mjs <url> <outDir>` | Route screenshots + console/error/overflow report at desktop and mobile |
 | `node scripts/record-demo.mjs <url>` | Records the live walkthrough to `docs/delivery/demo/*.webm` |
 
-## 6. Verification results (31 December 2026)
+## 6. Verification results (31 December 2026; re-verified 2 January 2027)
 
 Raw logs are stored in [docs/qa/final-verification/](docs/qa/final-verification/), live production evidence in [docs/qa/screenshots-live/live-report.json](docs/qa/screenshots-live/live-report.json), and Playwright JSON in [docs/qa/playwright-results.json](docs/qa/playwright-results.json).
 
@@ -173,13 +174,21 @@ Raw logs are stored in [docs/qa/final-verification/](docs/qa/final-verification/
 | `node scripts/probe-sources.mjs` (30 Dec 2026) | 27 probes: 25 pass, 2 expected failures (FFWC protected 403; DoE Node TLS), **0 core failures** |
 | `node scripts/check-docs.mjs` | **Pass** — see [docs-check.txt](docs/qa/final-verification/docs-check.txt) for current file/link counts |
 | `node scripts/check-consistency.mjs` | **Pass** — 158/158 checks against evidence |
-| `gitleaks git --all` (committed history) | **Clean** — 17 commits scanned, no leaks. A raw working-directory scan (not git-aware) additionally matches the untracked, git-ignored local `.env.local` and `.vercel/.env.production.local` files; they are never staged, read or committed |
+| `gitleaks git --all` (committed history) | **Clean** — 19 commits scanned (re-checked 2 Jan 2027), no leaks. A raw working-directory scan (not git-aware) additionally matches the untracked, git-ignored local `.env.local` and `.vercel/.env.production.local` files; they are never staged, read or committed |
 | `scripts/qa-smoke.mjs` (1366×900 + 390×844, 10 paths) | 20/20 routes render with H1, 0 console/page errors, 0 horizontal overflow |
 | Extra breakpoint check (`docs/qa/screenshots/extra-checks.json`) | No overflow or console errors at 360×800, 768×1024 and 1920×1080 on `/`, `/map`, `/alerts`, `/weather`; dark overview captured |
 
+### 2 January 2027 release-fix re-verification
+
+- Freshness wording fix (`3226a07`): the pill now reads `শেষ চেক: হালনাগাদ / কিছুটা পুরোনো / পুরোনো` and the source footer reads `শেষ সংগ্রহ:` — a check-time label, never a source-observation time. Unit tests updated; 163/163 still pass.
+- `vercel.json` now sends `Cache-Control: no-cache` for the **active** worker path `/service-worker.js` (previously only `/sw.js`, which serves the SPA HTML); both paths carry the rule.
+- CI run [53210012224](https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher/actions/runs/53210012224) passed on `3226a07`; production redeployed as `dpl_HhUqqMLApcZGt1DcQWhBnBa3AbeS` and aliased to https://bangladesh-watcher.vercel.app.
+- `node scripts/verify-production.mjs` re-run 2027-01-01T22:40:17Z: 10/10 routes HTTP 200 (freshness labels present in the rendered DOM), 0 console/page errors, 0 failed requests, all providers 200, `/service-worker.js` activated with `no-cache`, no `/api/` in Cache Storage, offline shell + CAP shown as unverified. Evidence: [docs/qa/screenshots-live/live-report.json](docs/qa/screenshots-live/live-report.json).
+- Full details: [docs/delivery/FINAL-RELEASE-READINESS.md](docs/delivery/FINAL-RELEASE-READINESS.md).
+
 **E2E coverage highlights (`tests/e2e/`):** all routes + 404; mobile bottom nav/sheet at 390; location search (Bangla, aliases), selection, favourites, Escape focus restoration; default district; theme persistence + hazard visibility + clear-data dialog cancel; CAP live zero-active scoped copy + caveat + bulletin details (`lang="en"`); CAP confirmed-active fixture → count, card, enabled warning layer and exactly one extra map polygon (toggling removes it); stale CAP → no count/polygons; CAP 502 no-snapshot → unavailable; alert filters URL sync + reload + FFWC flood state; weather/air chart-table toggle and row counts; flood page no river numbers + 3 official links + helplines; earthquake filters; weather failure honesty; sources statuses/licences; PWA manifest/icons/SW/offline reload with `/api` absent from caches; axe on all 9 routes plus dark mode and picker dialog.
 
-**Not verified / not claimed:** Lighthouse score (not run — bundle sizes, route loading, axe and production browser checks are verified, but no Lighthouse number is claimed); real screen-reader testing (axe + semantic/keyboard checks only); physical iOS/Android device testing; a live *confirmed-active* BMD CAP event (the real upstream feed has had zero temporally active alerts; confirmed-active rendering and polygons are verified with controlled fixtures and unit tests); the GitHub Actions CI workflow has not yet executed on GitHub (first run happens on the next push).
+**Not verified / not claimed:** Lighthouse score (not run — bundle sizes, route loading, axe and production browser checks are verified, but no Lighthouse number is claimed); real screen-reader testing (axe + semantic/keyboard checks only); physical iOS/Android device testing; a live *confirmed-active* BMD CAP event (the real upstream feed has had zero temporally active alerts; confirmed-active rendering and polygons are verified with controlled fixtures and unit tests); the GitHub Actions CI workflow has since executed on push — runs [53210012224](https://github.com/Aliahasan399/Competition-Project-Bangladesh-Watcher/actions/runs/53210012224) (release fix) and 52976307139 (docs), both green.
 
 ## 7. Deployment
 
@@ -188,6 +197,7 @@ Raw logs are stored in [docs/qa/final-verification/](docs/qa/final-verification/
 - **First deployment (30 Dec 2026, commit `0c916d2`):** frontend `● Ready`, but `GET /api/bmd-cap` returned HTTP 500 `FUNCTION_INVOCATION_FAILED`. Root cause: the compiled ESM serverless entry imported `../server/bmdCapHttp` without a file extension, which Node's ESM loader rejects at module load (`ERR_MODULE_NOT_FOUND`). Not an upstream BMD outage.
 - **Repair (31 Dec 2026):** explicit `.js` specifiers across the serverless import chain (`df7cff4`), a compiled-handler Node-ESM regression test, structural HTTP types removing `node:http` type diagnostics (`26f7594`), and CSP `font-src 'self' data:` so Vite's inlined Latin-ext font subset loads (`da71f8d`, found during live verification). Full incident report: [docs/delivery/PRODUCTION-REPAIR-REPORT.md](docs/delivery/PRODUCTION-REPAIR-REPORT.md).
 - **Final deployment:** commit `da71f8d` → `https://bangladesh-watcher-88infgcxu-mlr-hatori.vercel.app` (`dpl_8AhSiWB6qwi5sbeXN2rvLnAcPHfX`), aliased to `https://bangladesh-watcher.vercel.app`; build log clean (0 TS diagnostics), function `λ api/bmd-cap (154.22KB) [iad1]`, 48 precache entries.
+- **Release fix (2 Jan 2027):** commit `3226a07` — freshness wording (`শেষ চেক:` pill prefix, `শেষ সংগ্রহ:` footer) + `Cache-Control: no-cache` for the **active** worker path `/service-worker.js`; deployed as `dpl_HhUqqMLApcZGt1DcQWhBnBa3AbeS` (`bangladesh-watcher-1q88sa3r0-mlr-hatori.vercel.app`), aliased to `https://bangladesh-watcher.vercel.app`; CI run 53210012224 green; live re-verified. Full record: [docs/delivery/FINAL-RELEASE-READINESS.md](docs/delivery/FINAL-RELEASE-READINESS.md).
 - **Verified live (31 Dec 2026):** `GET /api/bmd-cap` → **200 OK** JSON (5 parsed BMD CAP alerts: 4 alert + 1 update, bilingual, 0 warnings, no error envelope); `POST /api/bmd-cap` → 405 `Allow: GET`, `no-store`; all 9 routes + 404 load directly; Open-Meteo weather/air and USGS requests HTTP 200; service worker active, prefetched shell, `/api/` absent from caches; offline reload shows the shell + unverified CAP notice; HTTPS/HSTS/CSP/security headers present; browser console has 0 errors across the checks. Evidence: [docs/qa/screenshots-live/live-report.json](docs/qa/screenshots-live/live-report.json) and `docs/qa/screenshots-live/*.png`.
 
 **Redeploying future changes:**
@@ -200,16 +210,17 @@ npx vercel deploy --prod --yes          # existing linked project; no new projec
 node scripts/verify-production.mjs https://bangladesh-watcher.vercel.app docs/qa/screenshots-live
 ```
 
-No environment variables are required. `vercel.json` sets the Vite build (`npm run build` → `dist`), SPA fallback rewrite for non-API routes, immutable asset caching, `no-cache` for `/sw.js`, and security headers (CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`). Cloudflare Pages + Functions remains an unused fallback.
+No environment variables are required. `vercel.json` sets the Vite build (`npm run build` → `dist`), SPA fallback rewrite for non-API routes, immutable asset caching, `no-cache` for `/service-worker.js` and `/sw.js`, and security headers (CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`). Cloudflare Pages + Functions remains an unused fallback.
 
-**Still pending (owner):** repository publication, demo video upload, competition form submission, Telegram poll and community voting (see section 12).
+**Still pending (owner):** demo video playback review and upload, competition form submission, Telegram poll and community voting (see section 12). Repository publication is complete — it is public.
 
 ## 8. Demo video
 
-- **File:** [docs/delivery/demo/bangladesh-watcher-demo.mp4](docs/delivery/demo/bangladesh-watcher-demo.mp4) — H.264, 1280×720, 30 fps, **55.07 s**, silent (no voice-over yet).
+- **File:** [docs/delivery/demo/bangladesh-watcher-demo.mp4](docs/delivery/demo/bangladesh-watcher-demo.mp4) — H.264, 1280×720, 30 fps, **55.07 s**, silent (the Bangla voice-over is a separate file — see below).
 - **How it was made:** Playwright recorded the production build against live APIs with no route mocking (`scripts/record-demo.mjs`); the 64.5 s WebM capture was transcoded with a constant 1.11× time-compression (`setpts=0.9*PTS`) and the first 3.0 s of initial page load trimmed, with no content cuts and no composited UI, to fit the ≤ 60 s limit. All numbers, cards, warnings and states on screen are real live responses from recording time (29 Dec 2026).
 - **Shown in order:** Overview (Dhaka, live weather/air/CAP scoped state/map/timeline/flood/earthquakes/sources) → location picker search “Rangpur” → Rangpur overview → Alerts filters → Map with quake layer toggle → Weather chart/table toggle + 5-day outlook → Air quality → Flood honest FFWC page → Sources status/licences → Settings dark theme → dark Overview.
-- **Still to do (owner):** optionally record the Bangla voice-over using [docs/delivery/DEMO-VOICEOVER-BN.md](docs/delivery/DEMO-VOICEOVER-BN.md) + [docs/delivery/DEMO-SUBTITLES-BN.srt](docs/delivery/DEMO-SUBTITLES-BN.srt) (do not overwrite the silent master), or upload the silent MP4 as-is; upload to an organiser-accepted host with public/logged-out access and add the real URL to the report/README. No uploaded video URL exists yet. Upload kit: [docs/delivery/COMPETITION-SUBMISSION-PACKAGE.md](docs/delivery/COMPETITION-SUBMISSION-PACKAGE.md).
+- **Bangla voice-over (generated 1 Jan 2027, not published):** a natural Bangla narration was synthesised with IndicF5 TTS on a Kaggle T4 (55.0667 s, −16.64 LUFS, 0 clipped samples) and muxed into a **new** file `docs/delivery/demo/bangladesh-watcher-demo-bn-voice.mp4` (sha256 `10f61b43…`). The silent master above is byte-identical. **Nobody has listened to it; playback is unverified.** Details: `docs/delivery/VOICE-GENERATION-FINAL-REPORT.md` and `docs/delivery/demo/voice/` (both untracked, kept out of the repo pending owner approval).
+- **Still to do (owner):** listen to the narration (or watch the narrated MP4) before publishing; decide on the 0.51 s segment-8 drift and `এফএফডব্লিউসি` FFWC pronunciation; approve committing the voice files if desired; upload either MP4 to an organiser-accepted host with public/logged-out access and add the real URL to the report/README. No uploaded video URL exists yet. Upload kit: [docs/delivery/COMPETITION-SUBMISSION-PACKAGE.md](docs/delivery/COMPETITION-SUBMISSION-PACKAGE.md).
 
 ## 9. Known limitations and honest boundaries
 
@@ -220,8 +231,8 @@ No environment variables are required. `vercel.json` sets the Vite build (`npm r
 - **Geography:** boundaries simplified for web display; admin-3 Bangla names are not curated (English names shown for upazilas/city corporations); 83 units use representative points inside their polygon (not a capital).
 - **Accessibility:** axe reports 0 serious/critical across routes and dialogs, keyboard navigation and focus management verified in Chromium; no screen-reader or real-device pass yet.
 - **Performance:** no Lighthouse score measured; initial entry 192 KB gzip + lazy map/chart chunks; local throttled measurement was variable and is not claimed as a score.
-- **Repository visibility:** production is live on Vercel (see §7); the GitHub repository is still **private** pending owner approval of the public-release audit ([docs/delivery/FINAL-PUBLICATION-AUDIT.md](docs/delivery/FINAL-PUBLICATION-AUDIT.md)).
-- **Public-release metadata:** all 17 existing commits carry the owner's Git author name/email in commit metadata; this is normal Git metadata, not a credential, but the owner should decide before publishing whether that email may be public (rewriting history is not done by the agent). Details in the publication audit.
+- **Repository visibility:** the GitHub repository is **public** (it was found visible during the 31 December publication audit; visibility was not changed by the agent). The publication audit is kept for history; see [docs/delivery/FINAL-RELEASE-READINESS.md](docs/delivery/FINAL-RELEASE-READINESS.md) for current status.
+- **Public-release metadata:** all 19 commits in the public history carry the owner's Git author name/email in commit metadata; this is normal Git metadata, not a credential, but the owner should decide whether that email may be public (rewriting history is not done by the agent). Details in the publication audit.
 - **Participation/outcome:** Telegram poll and community voting are owner actions and are counted as 0 until genuinely earned.
 - **Historical security note:** two expired HDX presigned URLs from pre-build probe evidence (25 Dec 2026) remain in git history; both return 403, current evidence is clean, `.gitleaksignore` documents them, and history was intentionally not rewritten. See [PRE-BUILD-FINAL-CLOSEOUT.md](docs/PRE-BUILD-FINAL-CLOSEOUT.md).
 
@@ -231,12 +242,14 @@ No environment variables are required. `vercel.json` sets the Vite build (`npm r
 - All external JSON/XML is validated (Zod for JSON; allow-lists, size caps and sanitisation for CAP XML); text is rendered as React text (no `dangerouslySetInnerHTML`); external links use `rel="noopener noreferrer"`.
 - No secrets in the repo or client bundle; `.env*` ignored except `.env.example`; gitleaks (default + custom Keenable/FFWC-header rules) clean on committed history; local `.env.local` and `.vercel/` files remain untracked and ignored.
 - **Attribution:** “Weather data by Open-Meteo.com”; “Air quality: Open-Meteo + CAMS global atmospheric composition forecasts (ECMWF/Copernicus)”; USGS Earthquake Hazards Program; Bangladesh Meteorological Department (BMD) CAP Alerts; “Administrative boundaries and capitals: OCHA ROAP / Bangladesh Bureau of Statistics (BBS), COD-AB Bangladesh v01, CC BY-IGO” (simplified geometry, representative points, curated Bangla names for divisions/districts); Leaflet (BSD-2-Clause); Lucide (ISC); Anek Bangla, Hind Siliguri, IBM Plex Mono (SIL OFL 1.1). No map tiles are used.
-- No project code licence has been chosen yet; the owner should add one (e.g., MIT) before making the repository public. Data remains under its own licences.
+- No project code licence has been chosen yet; the owner should add one (e.g., MIT) now that the repository is public. Data remains under its own licences.
 
 ## 11. Documentation
 
 - **Production repair:** [docs/delivery/PRODUCTION-REPAIR-REPORT.md](docs/delivery/PRODUCTION-REPAIR-REPORT.md) — root cause, fix, tests, deployments, live verification of the `/api/bmd-cap` incident (31 Dec 2026)
-- **Final report:** [docs/FINAL-AGENT-REPORT.md](docs/FINAL-AGENT-REPORT.md) (sections A–T, actual results and evidence)
+- **Final release readiness:** [docs/delivery/FINAL-RELEASE-READINESS.md](docs/delivery/FINAL-RELEASE-READINESS.md) - 2 Jan 2027 pass: freshness wording, cache header, test/production re-verification, demo review, owner actions
+- **Final report:** [docs/FINAL-AGENT-REPORT.md](docs/FINAL-AGENT-REPORT.md) (30 December, historical; sections A–T, actual results and evidence)
+- **Production repair:** see section 7 and [docs/delivery/PRODUCTION-REPAIR-REPORT.md](docs/delivery/PRODUCTION-REPAIR-REPORT.md)
 - **Final submission checklist:** [docs/delivery/FINAL-SUBMISSION-CHECKLIST.md](docs/delivery/FINAL-SUBMISSION-CHECKLIST.md)
 - **Demo script:** [docs/delivery/demo-script.md](docs/delivery/demo-script.md) · **Shot list:** [docs/delivery/demo-shot-list.md](docs/delivery/demo-shot-list.md)
 - **Verification logs:** [docs/qa/final-verification/](docs/qa/final-verification/) · **Playwright report data:** [docs/qa/playwright-results.json](docs/qa/playwright-results.json)
@@ -247,8 +260,8 @@ No environment variables are required. `vercel.json` sets the Vite build (`npm r
 
 ## 12. Owner actions before submission
 
-1. **Deploy** with Vercel login (section 7) and verify the public URL logged out; then make the repository public after a final secret check.
-2. **Finish the demo:** add Bangla VO/English captions to the recorded MP4 if desired, upload publicly, put the URL in the submission form.
+1. **Repository is public and production is live** (verified 31 Dec 2026 and re-verified 2 Jan 2027). Keep the public URL verified logged-out before submitting.
+2. **Finish the demo:** listen to the generated Bangla narration (or watch `docs/delivery/demo/bangladesh-watcher-demo-bn-voice.mp4`); decide on the 0.51 s segment-8 drift and `এফএফডব্লিউসি` FFWC pronunciation; approve committing the voice files if wanted; upload the chosen MP4 publicly with the TTS disclosure ("বাংলা ভয়েস: TTS"), and put the URL in the submission form. Playback is currently **unverified**.
 3. **Genuinely participate** in the organiser's Telegram poll and invite real community votes if you choose to; these are 0 until earned and are never simulated.
 4. **Submit** the form with repository + live URL + demo URL before 7 Jan 2027, 11:59 PM Asia/Dhaka (internal target 6:00 PM) and keep the confirmation.
 5. Optional post-submission: send the drafted FFWC access-request email from your account; add river data only after written approval and documentation.
